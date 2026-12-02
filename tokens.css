@@ -1,0 +1,51 @@
+/* ============================================================================
+   semicolon · Design System Tokens (Deep Chalk + Crisp Sharp)
+   Reference: DESIGN_GUIDE.md
+   Load Iosevka Charon in HTML <head> on subpages:
+   <link href="https://fonts.googleapis.com/css2?family=Iosevka+Charon:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+   ============================================================================ */
+
+:root{
+  /* Ground & card surfaces (Deep Chalk) */
+  --ds-canvas:#E6DFCF;
+  --ds-ivory:#FFFDF8;
+  --ds-marigold-wash:#F3DAA1;
+  --ds-marigold-search:#F4DEAC;
+  --ds-espresso:#1F1D1B;
+  --ds-sage:#E2EAE1;
+  --ds-sand:#EFE1CC;
+  --ds-blush:#F6E0DA;
+
+  /* Ink & accents */
+  --ds-ink:#22211E;
+  --ds-ink-dark:#1F1D1B;
+  --ds-irgb:34,33,30;
+  --ds-lal:#9E2B25;
+  --ds-oxblood:#7E211C;
+  --ds-rust:#78271D;
+  --ds-forest:#234433;
+  --ds-marigold:#E3AC3B;
+  --ds-gold:#EBC05C;
+
+  /* Dark-card foregrounds (Drama tile) */
+  --ds-on-dark:#F4EFE6;
+  --ds-on-dark-soft:rgba(244,239,230,.76);
+  --ds-on-dark-faint:rgba(244,239,230,.56);
+  --ds-on-dark-hair:rgba(244,239,230,.15);
+
+  /* Light-card text & hairline opacity */
+  --ds-soft:rgba(34,33,30,.66);
+  --ds-faint:rgba(34,33,30,.48);
+  --ds-hair:rgba(34,33,30,.11);
+
+  /* Crisp Sharp radii */
+  --ds-r-card:3px;
+  --ds-r-inner:2px;
+
+  /* Font stacks */
+  --ds-ar:Archivo,Inter,sans-serif;
+  --ds-tt:InterTight,Inter,sans-serif;
+  --ds-t:Inter,"Helvetica Neue",Arial,sans-serif;
+  --ds-lbl:"Iosevka Charon","Iosevka Aile",sans-serif;
+  --ds-ur:"Noto Naskh Arabic","Geeza Pro",serif;
+}
