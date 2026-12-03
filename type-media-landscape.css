@@ -29,3 +29,5 @@ html .p .lead{font-size:27.6px;letter-spacing:-.006em;line-height:1.15}
 @media (max-width: 800px){html .p .lead{font-size:24px;letter-spacing:-.006em;line-height:1.15}}
 html .grid{gap:24px}html .sec{margin:57px 0 21px}html .work p{margin-bottom:1.56em}html .c p.why{margin-bottom:11px}
 html [dir=rtl],html [lang=ur],html [lang=ps]{letter-spacing:0}   /* no tracking on Arabic script */
+/* status labels, toned down so they do not pull the eye */
+html .st{background:rgba(34,33,30,.06);color:rgba(34,33,30,.62);font-weight:600}html .st.on{background:rgba(227,172,59,.24);color:#7A5A16}html .st.pub{background:rgba(35,68,51,.12);color:#2F5240}
