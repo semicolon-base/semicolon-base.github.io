@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · Election result forms</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Iosevka+Charon:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<!--
+  semicolon explore page: Form 48 result forms of the 2024 general election.
+  A lookup: type a constituency or a place, see the scanned form beside the numbers read from it.
+  The data comes from a small lookup service at api/elections/ . How it is built: explore-build/elections/README.md
+-->
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Franklin;src:url(fonts/franklin-800.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:InterTight;src:url(fonts/intertight-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:InterTight;src:url(fonts/intertight-600.woff2) format("woff2");font-weight:600}
+/* design system: Deep Chalk + Crisp Sharp (design-system/explore.html) */
+:root{--canvas:#E6DFCF;--card:#FFFDF8;--ink:#22211E;--irgb:34,33,30;--lal:#9E2B25;--oxblood:#7E211C;--marigold:#E3AC3B;--mrgb:227,172,59;
+--search:#F4DEAC;--blush:#F6E0DA;--soft:rgba(34,33,30,.66);--faint:rgba(34,33,30,.48);--hair:rgba(34,33,30,.11);
+--t:Inter,"Helvetica Neue",Arial,sans-serif;--tt:InterTight,Inter,sans-serif;--ar:Archivo,Inter,sans-serif;
+--mono:"Iosevka Charon","Iosevka Aile",sans-serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font:400 14px/1.5 var(--t);-webkit-font-smoothing:antialiased}
+.top{max-width:1180px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;justify-content:space-between}
+.wm{font:800 30px/1 Franklin;font-style:italic;letter-spacing:-.022em;color:var(--lal);position:relative;display:inline-block;padding:0 .12em;text-decoration:none}
+.wm:before{content:"";position:absolute;left:-.04em;right:-.06em;top:26%;bottom:4%;background:linear-gradient(90deg,rgba(var(--mrgb),0) 0%,rgba(var(--mrgb),.92) 3%,rgba(var(--mrgb),.82) 55%,rgba(var(--mrgb),.95) 88%,rgba(var(--mrgb),0) 100%);transform:rotate(-.7deg)}
+.wm b{position:relative;font-weight:inherit}.wm i{font-style:normal}
+.top .tr{font:500 12px var(--mono);color:var(--faint)}.top .tr a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 28px 80px;display:grid;gap:16px}
+.c{background:var(--card);border:0;border-radius:3px;box-shadow:none;padding:20px 24px;min-width:0}
+.search-card{background:var(--search)}.search-card h1{color:var(--ink)}#res{background:var(--card)}
+h1{font:700 26px/1.1 var(--ar);font-stretch:88%;letter-spacing:-.015em;margin:0 0 4px;color:var(--lal)}
+.sub{font:500 14.5px/1.45 var(--tt);color:var(--soft);margin:0 0 14px}.sub b{color:var(--ink);font-weight:600}
+form{display:flex;gap:8px}
+#q{flex:1;font:500 18px var(--tt);padding:11px 14px;border:0;border-radius:2px;background:var(--card);color:var(--ink);min-width:0}
+#q:focus{outline:2px solid var(--ink)}
+.btn{font:700 13.5px/1 var(--mono);border:0;background:var(--ink);color:var(--card);padding:0 18px;border-radius:2px;cursor:pointer}.btn:hover{background:var(--oxblood);color:#FDF8EF}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}.chips span{font:500 12px var(--mono);color:var(--faint);margin-right:2px}
+.chip{font:500 12.5px/1 var(--mono);border:0;background:rgba(34,33,30,.10);border-radius:2px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.chip:hover,.chip.on{background:var(--ink);color:var(--search)}.chip:disabled{opacity:.35;cursor:default;background:rgba(34,33,30,.10);color:var(--ink)}
+h2{font:650 16px/1.25 var(--ar);margin:0 0 2px}h2 em,.say em{font-style:normal;color:var(--lal)}
+.note{font:400 12px/1.4 var(--mono);color:var(--faint);margin:0 0 10px}.note b{font-weight:700;color:var(--soft)}
+.say{font:500 19px/1.4 var(--tt);margin:0 0 6px;max-width:72ch}.say b{font-weight:600}
+.warn{font:500 13px/1.45 var(--tt);color:var(--soft);margin:0 0 18px;padding:8px 12px;background:var(--blush);border:0;border-radius:2px;max-width:96ch}.warn b{color:var(--ink)}
+.msg{color:var(--soft);font:500 14px var(--tt);padding:8px 0}
+.foot{font-size:12px;color:var(--faint);max-width:96ch}.foot a{color:inherit}.foot b{color:var(--soft);font-weight:600}
+#tt{position:fixed;z-index:90;background:#1F1D1B;color:#F4EFE6;font:12.5px/1.45 var(--t);padding:7px 10px;border-radius:3px;display:none;pointer-events:none;white-space:pre-line;max-width:340px}
+.hide{display:none!important}
+/* the three columns */
+.form{display:grid;grid-template-columns:180px minmax(0,1fr) 340px;gap:22px;align-items:start}
+.cl{position:relative;display:grid;gap:2px;font:500 13px var(--tt);max-height:760px;overflow:auto;padding-right:4px}
+.cl button{all:unset;padding:6px 10px;border-radius:2px;cursor:pointer;display:block}
+.cl button:hover{background:rgba(var(--irgb),.06)}.cl button.on{background:var(--ink);color:var(--card)}
+.cl b{font-weight:600}.cl small{display:block;font:400 11px/1.3 var(--mono);color:var(--faint)}.cl .on small{color:rgba(255,253,248,.7)}
+.cl .grp{font:500 11px var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.04em;padding:10px 10px 2px}
+.pager{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.pager .n{font:500 12.5px var(--mono);color:var(--soft);min-width:96px;text-align:center}
+.scan{position:relative;border:0;border-radius:2px;background:#e7e4dc;overflow:hidden;cursor:zoom-in;min-height:200px;display:flex;align-items:center;justify-content:center}
+.scan img{width:100%;display:block;transition:opacity .15s}.scan img.ld{opacity:.35}
+.scan.r90 img,.scan.r270 img{width:auto;max-width:none;height:auto}
+.scan .none{padding:40px 20px;color:var(--soft);font:500 14px var(--tt);text-align:center}
+.pgs{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px}.pgs button{all:unset;cursor:pointer;font:500 11px var(--mono);min-width:22px;text-align:center;padding:3px 3px;border-radius:2px;background:rgba(34,33,30,.10);color:var(--soft)}
+.pgs button.on{background:var(--ink);color:var(--search)}.pgs button.un{background:none;outline:1px dashed rgba(var(--irgb),.3)}.pgs button.sm{box-shadow:inset 0 -2px 0 var(--lal)}
+.tabs{display:flex;gap:6px;margin:0 0 10px}
+table.v{width:100%;border-collapse:collapse;font-size:13px}table.v td,table.v th{padding:5px 4px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}
+table.v td.n,table.v th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}table.v td.n{font-family:var(--mono)}table.v th{font:500 11.5px var(--mono);color:var(--faint)}
+table.v tr.sum td{font-weight:600}table.v tr.top1 td{background:rgba(var(--mrgb),.16)}table.v .col{color:var(--faint);font:400 11px var(--mono);width:22px}
+table.v tr.rw{cursor:pointer}table.v tr.rw:hover td{background:rgba(var(--irgb),.04)}table.v tr.rw.on td{background:rgba(var(--mrgb),.2)}
+table.v .st{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd{font:400 12.5px var(--mono)}
+.ok{color:#2F6B3A;font-weight:600}.bad{color:var(--lal);font-weight:600}.unk{color:var(--faint)}
+.checks{margin:14px 0 0;padding:0;list-style:none;font-size:12.5px;line-height:1.45;color:var(--soft)}.checks li{padding:5px 0;border-top:1px solid var(--hair);display:grid;grid-template-columns:20px 1fr;gap:4px}
+.checks li b{color:var(--ink);font-weight:600}
+.from{font:400 12px/1.4 var(--mono);color:var(--faint);margin:6px 0 0}.from a{color:var(--ink);cursor:pointer}
+.det{margin:8px 0 0;padding:10px 12px;background:#FBF8F0;border-radius:2px;font-size:12.5px}.det table.v td{padding:3px 4px}
+.cov{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:6px}.cov div{font:400 12px/1.35 var(--mono);color:var(--soft)}.cov b{display:block;font:700 20px/1.1 var(--mono);color:var(--ink)}
+/* the enlarged page */
+#big{position:fixed;inset:0;z-index:80;background:rgba(30,28,24,.82);display:none;overflow:auto;padding:46px 20px 20px}
+#big.on{display:block}#big img{display:block;margin:0 auto;max-width:none;background:#fff;cursor:zoom-out;transform-origin:center}
+#big .bar{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:8px 16px;background:rgba(30,28,24,.92);color:#fff;font:500 13px var(--tt);z-index:81}
+#big .bar .sp{flex:1}#big .bar .chip{background:rgba(255,253,248,.14);color:#FFFDF8}#big .bar .chip:hover{background:#fff;color:var(--ink)}
+@media (max-width:1100px){.form{grid-template-columns:180px minmax(0,1fr)}.form>div:last-child{grid-column:1/-1}}
+@media (max-width:900px){.form{grid-template-columns:1fr}.cl{max-height:220px}.cov{grid-template-columns:repeat(3,1fr)}}
+</style><meta name="robots" content="noindex,nofollow">
+</head><body>
+<header class="top"><a class="wm" href="index.html"><b>semicolon<i>;</i></b></a><span class="tr">Explore / Election result forms · <a href="sheet.html?d=elections">about this data</a></span></header><script src="site.js"></script>
+<div class="wrap">
+  <section class="c search-card">
+    <h1>Look up a 2024 election Form 48</h1>
+    <p class="sub" id="sub">Search by constituency code, city, or polling station to view the scanned Form 48 alongside the extracted vote counts.</p>
+    <form id="f"><input id="q" autocomplete="off" spellcheck="false" placeholder="NA-16, PP-143, Lahore, Quetta"><button class="btn">Search</button></form>
+    <div class="chips" id="presets"><span>Try</span></div>
+  </section>
+
+  <section class="c hide" id="res">
+    <p class="say" id="say"></p>
+    <p class="warn"><b>These numbers are machine-extracted, not official results.</b> They were read automatically from scanned forms and haven't been manually verified at scale. If the table and the scan disagree, go by the scan.</p>
+    <div class="form">
+      <div><h2>Constituencies</h2><p class="note" id="cl-n">Matches for your search.</p><div class="cl" id="cl"></div></div>
+      <div><h2>Scanned form</h2><p class="note" id="sc-n"></p>
+        <div class="pager"><button class="chip" id="prev">Previous</button><span class="n" id="pn"></span><button class="chip" id="next">Next</button><span style="flex:1"></span><button class="chip" id="turn" title="Rotate 90 degrees (some pages were scanned sideways)">Rotate 90°</button></div>
+        <div class="scan" id="scan"></div>
+        <div class="pgs" id="pgs"></div>
+      </div>
+      <div><h2>Extracted numbers</h2><div class="tabs"><button class="chip" data-v="seat">Whole constituency</button><button class="chip" data-v="page">This page</button></div><div id="rt"></div></div>
+    </div>
+  </section>
+
+  <section class="c" id="cov"><h2>What this page covers</h2><p class="note" id="cov-n">Loading…</p><div class="cov" id="cov-g"></div></section>
+
+  <p class="foot" id="foot">After the 8 February 2024 general election, each returning officer signed a Form 48 listing every polling station by row and every candidate by column, ending with printed totals. We extracted vote counts from scans of these forms using three OCR models and merged their outputs, storing blank cells as 0. Because the extraction doesn't record coordinates on the image, we can't highlight cells on the scan; match rows by their serial number instead. <a href="sheet.html?d=elections">See the data sheet for known gaps.</a></p>
+</div>
+<div id="big"><div class="bar"><span id="big-t"></span><span class="sp"></span><button class="chip" id="big-p">Previous</button><button class="chip" id="big-n">Next</button><button class="chip" id="big-r">Rotate 90°</button><button class="chip" id="big-x">Close</button></div><img id="big-i" alt=""></div>
+<div id="tt"></div>
+<script>
+const API='https://api.semicolon.pk/elections/',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],tt=$('#tt');
+const PRESETS=['NA-16','PP-143','Lahore','Quetta','Karachi','Abbottabad','PS-1','PB-1'];
+const ASM={NA:'National Assembly',PP:'Punjab Assembly',PS:'Sindh Assembly',PK:'Khyber Pakhtunkhwa Assembly',PB:'Balochistan Assembly'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>v==null?'<span class="unk">missing</span>':Number(v).toLocaleString('en');
+const J=u=>fetch(API+u).then(r=>r.json());
+function tip(t,x,y){tt.textContent=t;tt.style.display='block';tt.style.left=Math.max(8,Math.min(x+14,innerWidth-tt.offsetWidth-8))+'px';tt.style.top=(y+16)+'px'}
+function tips(root){root.querySelectorAll('[data-tip]').forEach(e=>{e.onmousemove=ev=>tip(e.dataset.tip,ev.clientX,ev.clientY);e.onmouseleave=()=>tt.style.display='none'})}
+let M=null,S={q:'',list:[],c:'',p:0,v:'seat',r:0,row:null},D=null;
+
+function state(){const u=new URL(location);['q','c','p','v','r'].forEach(k=>u.searchParams.delete(k));if(S.q)u.searchParams.set('q',S.q);if(S.c)u.searchParams.set('c',S.c);if(S.c&&S.p)u.searchParams.set('p',S.p);if(S.v!=='seat')u.searchParams.set('v',S.v);if(S.r)u.searchParams.set('r',S.r);history.replaceState(null,'',u)}
+
+async function search(raw,keep){
+ const q=raw.trim();if(!q)return;$('#q').value=q;S.q=q;
+ let r;try{r=await J('search?q='+encodeURIComponent(q))}catch(e){r={error:1}}
+ $('#res').classList.remove('hide');
+ if(r.error){$('#say').textContent='Search didn\'t respond. Try again in a moment.';return}
+ S.list=r.seats||[];
+ if(!S.list.length){$('#say').innerHTML=r.code?`No Form 48 available for <b>${esc(r.code)}</b>. Six seats held polls after 8 February and aren't in this dataset, and some seat numbers don't exist.`:`No constituency or polling station matches <em>${esc(q)}</em>. Try a city name or a seat code like NA-16.`;$('#cl').innerHTML='';$('#scan').innerHTML='';$('#rt').innerHTML='';$('#pgs').innerHTML='';S.c='';state();return}
+ drawList();
+ const c=keep&&S.c&&S.list.some(s=>s[0]===S.c)?S.c:(keep&&S.c?S.c:S.list[0][0]);
+ await open(c,keep?S.p:0);
+}
+function drawList(){
+ const g={code:'Constituency',place:'By place name','same place':'Other seats nearby',station:'Matching polling stations'};let last='',h='';
+ S.list.forEach(([c,pl,why,k])=>{if(why!==last){h+=`<div class="grp">${g[why]||''}</div>`;last=why}
+  h+=`<button data-c="${c}" class="${c===S.c?'on':''}"><b>${esc(c)}</b> ${esc(pl)}<small>${why==='station'?k+' matching station'+(k===1?'':'s'):ASM[c.slice(0,2)]}</small></button>`});
+ $('#cl').innerHTML=h;$('#cl-n').textContent=S.list.length===1?'One match.':S.list.length+' matches.';
+ $$('#cl button').forEach(b=>b.onclick=()=>open(b.dataset.c,0));onList();
+}
+function onList(){const b=$('#cl button.on'),l=$('#cl');if(b&&(b.offsetTop<l.scrollTop||b.offsetTop>l.scrollTop+l.clientHeight-40))l.scrollTop=b.offsetTop-30}
+
+async function open(c,p){
+ S.c=c;S.row=null;$$('#cl button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));onList();
+ let d;try{d=await J('seat?c='+encodeURIComponent(c))}catch(e){d={error:1}}
+ if(d.error){$('#say').textContent='Couldn\'t load '+c+'. Try again in a moment.';return}
+ D=d;if(!S.list.some(s=>s[0]===c)){S.list.unshift([c,d.place,'code',0]);drawList()}
+ const g=summ(d);S.p=p&&d.scans.includes(+p)?+p:(d.scans[0]||0);
+ say(d,g);page();right();state();
+}
+// which printed row stands for the whole constituency
+function summ(d){
+ const s=d.summary||{};const src=s.grand?'grand':s.stations?'stations':null;
+ if(!src)return null;const r=s[src];
+ const cand=r.votes.map((v,i)=>({i:i+1,name:r.cand[i]||null,v}));
+ const ranked=cand.filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);
+ return{src,r,cand,ranked}
+}
+function say(d,g){
+ const nc=g?g.cand.length:Math.max(0,...Object.values(d.pages).map(p=>p.cand.length));
+ let h=`<b>${esc(d.seat)}</b>${d.place?' '+esc(d.place):''}, ${ASM[d.seat.slice(0,2)]}. This form spans <b>${d.scans.length} page${d.scans.length===1?'':'s'}</b>, listing <b>${nc} candidates</b> and <b>${d.n_ps.toLocaleString('en')} extracted polling-station rows</b>.`;
+ if(g&&g.ranked.length>1){const a=g.ranked[0],b=g.ranked[1],lab=g.src==='grand'?'grand-total row':'polling-station total row';
+  h+=a.v===b.v?` Two candidates are tied for first on the ${lab}.`:` On the ${lab}, <b>${esc(a.name||'column '+a.i)}</b> leads by <b>${(a.v-b.v).toLocaleString('en')}</b> votes over ${esc(b.name||'column '+b.i)}.`}
+ else h+=' No printed total row was extracted for this constituency.';
+ $('#say').innerHTML=h;
+}
+
+// the scan
+function page(){
+ const d=D,p=S.p,i=d.scans.indexOf(p),read=d.read.includes(p);
+ $('#pn').textContent=d.scans.length?`Page ${p} of ${d.scans.length}`:'No scan';
+ $('#prev').disabled=i<=0;$('#next').disabled=i<0||i>=d.scans.length-1;
+ const sp=d.summary||{},smp=new Set(Object.values(sp).map(r=>r.page));
+ $('#sc-n').textContent=!d.scans.length?'':read?'Click the scan to enlarge.':'Scan available, but no table rows were extracted from this page. Click to enlarge.';
+ const sc=$('#scan');sc.className='scan'+(S.r?' r'+S.r:'');
+ if(!d.scans.length){sc.innerHTML='<div class="none">No scan available for this form.</div>'}
+ else{let im=sc.querySelector('img');if(!im){sc.innerHTML='<img alt="">';im=sc.querySelector('img')}
+  im.classList.add('ld');im.onload=()=>{im.classList.remove('ld');rot(im,sc);if(!S.r&&im.naturalHeight>im.naturalWidth*1.1)$('#sc-n').textContent+=' This page looks rotated; use Rotate 90° to turn it.'};im.onerror=()=>{sc.innerHTML='<div class="none">Couldn\'t render this page image.</div>'};
+  im.alt=`${d.seat}, Form 48, page ${p}`;im.src=`${API}img?c=${d.seat}&p=${p}&s=m`}
+ $('#pgs').innerHTML=d.scans.map(n=>`<button class="${n===p?'on ':''}${d.read.includes(n)?'':'un '}${smp.has(n)?'sm':''}" data-p="${n}" data-tip="Page ${n}${d.read.includes(n)?'':': no rows extracted'}${smp.has(n)?'\nContains printed totals':''}">${n}</button>`).join('');
+ $$('#pgs button').forEach(b=>b.onclick=()=>go(+b.dataset.p));tips($('#pgs'));
+ if(S.v==='page')right();
+ if($('#big').classList.contains('on'))bigShow();
+}
+function rot(im,sc){// a page turned sideways: fit it in the box
+ if(!S.r){im.style.transform='';sc.style.height='';im.style.width='';return}
+ const w=sc.clientWidth,iw=im.naturalWidth,ih=im.naturalHeight;let k=w/ih;
+ if(S.r===180){im.style.width='100%';im.style.transform='rotate(180deg)';sc.style.height='';return}
+ im.style.width=(iw*k)+'px';im.style.transform=`rotate(${S.r}deg)`;sc.style.height=(iw*k)+'px';
+}
+function go(p){S.p=p;S.row=null;page();state()}
+function step(k){const i=D.scans.indexOf(S.p)+k;if(i>=0&&i<D.scans.length)go(D.scans[i])}
+
+// the reading
+function right(){
+ $$('.tabs .chip').forEach(b=>b.classList.toggle('on',b.dataset.v===S.v));
+ S.v==='page'?rightPage():rightSeat();
+}
+function chk(ok){return ok===true?'<span class="ok">✓</span>':ok===false?'<span class="bad">✗</span>':'<span class="unk">?</span>'}
+function rightSeat(){
+ const d=D,g=summ(d),el=$('#rt');
+ if(!g){el.innerHTML=`<p class="msg">No printed total row was extracted for this constituency. Switch to <b>This page</b> to inspect extracted rows page by page.</p>`;return}
+ const r=g.r,lab=g.src==='grand'?'Grand total':'Total of polling stations';
+ const top=g.ranked[0];
+ let h=`<p class="note">Extracted from the printed <b>${lab.toLowerCase()}</b> row. Candidates are sorted by extracted votes, with names shown verbatim from OCR.</p><table class="v"><tr><th></th><th>Candidate</th><th class="n">Votes</th></tr>`;
+ g.ranked.concat(g.cand.filter(x=>x.v==null)).forEach(x=>{h+=`<tr class="${top&&x===top?'top1':''}"><td class="col" data-tip="Column ${x.i} of the candidates on the form">${x.i}</td><td>${x.name?esc(x.name):'<span class="unk">name missing</span>'}</td><td class="n">${fmt(x.v)}</td></tr>`});
+ h+=`<tr class="sum"><td></td><td>Valid votes</td><td class="n">${fmt(r.valid)}</td></tr><tr><td></td><td>Rejected votes <span class="unk">(printed as Invalid)</span></td><td class="n">${fmt(r.invalid)}</td></tr><tr><td></td><td>Total votes</td><td class="n">${fmt(r.total)}</td></tr>`;
+ const po=(d.summary||{}).postal;if(po)h+=`<tr><td></td><td>Valid postal ballots (included above)</td><td class="n">${fmt(po.valid)}</td></tr>`;
+ h+=`</table><p class="from">Extracted from <a data-p="${r.page}">page ${r.page}</a>, row ${r.row+1}, labelled "${esc(r.label||'')}."</p>`;
+ // checks
+ const L=[],cs=g.cand.reduce((a,x)=>a+(x.v||0),0);
+ L.push([r.valid!=null?cs===r.valid:null,`Candidate votes add up to the valid votes on this row`,r.valid!=null&&cs!==r.valid?` (they add up to ${cs.toLocaleString('en')})`:'']);
+ L.push([r.valid!=null&&r.invalid!=null&&r.total!=null?r.valid+r.invalid===r.total:null,'Valid plus rejected votes equal the total votes','']);
+ const st=(d.summary||{}).stations;
+ if(st&&d.own){const n=st.votes.length,m=st.votes.filter((v,i)=>v===d.own.votes[i]).length;
+  L.push([m===n&&st.valid===d.own.valid,`The ${d.n_ps.toLocaleString('en')} extracted polling-station rows match the printed station total`,` in ${m} of ${n} candidate columns${st.valid===d.own.valid?', and in valid votes':`; extracted valid votes sum to ${d.own.valid.toLocaleString('en')}, while the form prints ${fmt(st.valid)}`}`])}
+ if(g.src==='grand'&&st&&po){const n=r.votes.length,m=r.votes.filter((v,i)=>v!=null&&v===(st.votes[i]||0)+(po.votes[i]||0)).length;
+  L.push([m===n,'Grand total equals station total plus postal ballots',` in ${m} of ${n} candidate columns`])}
+ const rows=d.rows.filter(x=>x[4]==='polling_station'),both=rows.filter(x=>x[6]===true&&x[7]===true).length;
+ if(rows.length)L.push([null,`<b>${Math.round(100*both/rows.length)}%</b> of polling-station rows are internally consistent`,` (${both.toLocaleString('en')} of ${rows.length.toLocaleString('en')}). Totals can still add up even if a figure was assigned to the wrong candidate.`]);
+ if(d.wiki&&d.wiki.turnout!=null&&r.total!=null){const same=d.wiki.turnout===r.total;
+  L.push([same,`Wikipedia lists ${d.wiki.turnout.toLocaleString('en')} total votes for this seat`,same?', matching this row':`; this row shows ${r.total.toLocaleString('en')}`])}
+ const un=d.scans.filter(p=>!d.read.includes(p)).length;if(un)L.push([false,`No rows were extracted from ${un} scanned page${un===1?'':'s'}`,', so those stations are missing from the sum above.']);
+ h+=`<ul class="checks">${L.map(([ok,a,b])=>`<li>${chk(ok)}<span>${a}${b}</span></li>`).join('')}</ul>`;
+ el.innerHTML=h;el.querySelectorAll('.from a').forEach(a=>a.onclick=()=>go(+a.dataset.p));tips(el);
+}
+function rightPage(){
+ const d=D,el=$('#rt'),rows=d.rows.filter(x=>x[0]===S.p),cand=(d.pages[S.p]||{}).cand||[];
+ if(!rows.length){el.innerHTML=`<p class="msg">No table rows were extracted from page ${S.p}. Use the scan on the left to read this page.</p>`;return}
+ const KIND={stations:'Total of polling stations',postal:'Postal ballots',grand:'Grand total'};
+ let h=`<p class="note">${rows.length} rows extracted from page ${S.p} (serials and names shown verbatim from OCR). Click a row to view candidate counts.</p><table class="v"><tr><th>Sr.</th><th>Polling station</th><th class="n">Valid</th><th class="n">Rej.</th><th class="n">Total</th><th class="n" data-tip="Candidate votes add up to valid, and valid plus rejected equals total">Sums</th></tr>`;
+ rows.forEach((x,k)=>{const sum=x[4]!=='polling_station',ok=x[6]===true&&x[7]===true?true:x[6]===false||x[7]===false?false:null;
+  h+=`<tr class="rw${S.row===k?' on':''}${sum?' sum':''}" data-k="${k}"><td class="rd">${esc(x[2]||'')}</td><td class="st" data-tip="${esc(sum?KIND[x[4]]+(x[3]?'\nOCR text: '+x[3]:''):x[3]||'')}">${esc(sum?KIND[x[4]]:x[3]||'')}</td><td class="n">${fmt(x[9])}</td><td class="n">${fmt(x[10])}</td><td class="n">${fmt(x[11])}</td><td class="n">${chk(ok)}</td></tr>`;
+  if(S.row===k){const v=x[8],cs=v.reduce((a,b)=>a+(b||0),0);
+   h+=`<tr><td colspan="6"><div class="det"><table class="v">${v.map((n,i)=>`<tr><td class="col">${i+1}</td><td>${cand[i]?esc(cand[i]):'<span class="unk">name missing</span>'}</td><td class="n">${fmt(n)}</td></tr>`).join('')}<tr class="sum"><td></td><td>Candidate votes added up</td><td class="n">${cs.toLocaleString('en')}</td></tr></table><p class="from">OCR model agreement: ${esc(x[5]||'unlabelled')}</p></div></td></tr>`}});
+ h+='</table>';el.innerHTML=h;
+ el.querySelectorAll('tr.rw').forEach(t=>t.onclick=()=>{const k=+t.dataset.k;S.row=S.row===k?null:k;rightPage()});tips(el);
+}
+
+// enlarged page
+function bigShow(){const im=$('#big-i');$('#big-t').textContent=`${D.seat} · Form 48 · page ${S.p} of ${D.scans.length}`;im.src=`${API}img?c=${D.seat}&p=${S.p}&s=l`;
+ im.style.transform=S.r?`rotate(${S.r}deg)`:'';im.style.width=S.r===90||S.r===270?'':'min(2200px,96vw)';im.style.height=S.r===90||S.r===270?'min(2200px,96vw)':'';im.style.margin=S.r===90||S.r===270?'30vh auto':'0 auto'}
+function bigOpen(){if(!D||!D.scans.length)return;$('#big').classList.add('on');document.body.style.overflow='hidden';bigShow()}
+function bigClose(){$('#big').classList.remove('on');document.body.style.overflow=''}
+function turn(){S.r=(S.r+270)%360;page();state()}
+
+function cover(){
+ const c=M.cover,n=M.seats.length;
+ $('#cov-n').innerHTML=`This tool covers <b>Form 48</b> (the returning officer's consolidated results statement) from the <b>8 February 2024</b> general election; Forms 45 and 47 aren't included. We have scans for <b>${n} constituencies</b> (${c.scans.toLocaleString('en')} pages total), with table rows extracted from ${c.pages_read.toLocaleString('en')} pages and a printed grand-total row found in ${c.seats_grand} constituencies. Place names come from Wikipedia and cover ${M.n_wiki} seats; for the rest, search by seat code or polling-station name.`;
+ $('#cov-g').innerHTML=[['NA','National Assembly'],['PP','Punjab'],['PS','Sindh'],['PK','Khyber Pakhtunkhwa'],['PB','Balochistan']].map(([k,l])=>`<div><b>${c['by_'+k]}</b>${l} seats with a form</div>`).join('');
+}
+
+(async()=>{
+ try{M=await J('meta')}catch(e){$('#cov-n').textContent='Can\'t reach the search service right now.';return}
+ if(!M||!M.seats){$('#cov-n').textContent='Can\'t reach the search service right now.';return}
+ cover();
+ $('#presets').insertAdjacentHTML('beforeend',PRESETS.map(p=>`<button type="button" class="chip" data-q="${p}">${p}</button>`).join(''));
+ $$('#presets .chip').forEach(c=>c.onclick=()=>{S.r=0;search(c.dataset.q)});
+ $('#f').onsubmit=e=>{e.preventDefault();S.r=0;search($('#q').value)};
+ $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#turn').onclick=turn;$('#scan').onclick=bigOpen;
+ $$('.tabs .chip').forEach(b=>b.onclick=()=>{S.v=b.dataset.v;S.row=null;right();state()});
+ $('#big-x').onclick=bigClose;$('#big-i').onclick=bigClose;$('#big-p').onclick=()=>step(-1);$('#big-n').onclick=()=>step(1);$('#big-r').onclick=turn;
+ addEventListener('keydown',e=>{if(e.target.id==='q')return;if(e.key==='Escape')bigClose();if(D&&e.key==='ArrowLeft')step(-1);if(D&&e.key==='ArrowRight')step(1)});
+ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const im=$('#scan img');if(im&&S.r)rot(im,$('#scan'))},150)});
+ const Q=new URLSearchParams(location.search);S.v=Q.get('v')==='page'?'page':'seat';S.r=[90,180,270].includes(+Q.get('r'))?+Q.get('r'):0;
+ if(Q.get('c')){S.c=Q.get('c');S.p=+Q.get('p')||0;await search(Q.get('q')||Q.get('c'),true)}else if(Q.get('q'))await search(Q.get('q'));
+})();
+</script>
+</body></html>

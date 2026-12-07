@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · Pakistani TV news</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Iosevka+Charon:ital,wght@0,400;0,500;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Nastaliq+Urdu:wght@400;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Franklin;src:url(fonts/franklin-800.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Franklin;src:url(fonts/franklin-italic.woff2) format("woff2");font-weight:100 900;font-style:italic}
+@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:InterTight;src:url(fonts/intertight-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:InterTight;src:url(fonts/intertight-600.woff2) format("woff2");font-weight:600}
+:root{
+ --canvas:#E6DFCF;
+ --card:#FFFDF8;
+ --ink:#22211E;
+ --irgb:34,33,30;
+ --lal:#9E2B25;
+ --marigold:#E3AC3B;
+ --mrgb:227,172,59;
+ --soft:rgba(34,33,30,.66);
+ --faint:rgba(34,33,30,.48);
+ --hair:rgba(34,33,30,.11);
+ --t:Inter,"Helvetica Neue",Arial,sans-serif;
+ --tt:InterTight,Inter,sans-serif;
+ --ar:Archivo,Inter,sans-serif;
+ --lbl:"Iosevka Charon","Iosevka Aile",sans-serif;
+ --ur:"Noto Naskh Arabic","Geeza Pro",serif;
+}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font:400 14px/1.5 var(--t);-webkit-font-smoothing:antialiased}
+.top{max-width:1180px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;justify-content:space-between}
+.wm{font:800 30px/1 Franklin;font-style:italic;letter-spacing:-.022em;color:var(--lal);position:relative;display:inline-block;padding:0 .12em;text-decoration:none}
+.wm:before{content:"";position:absolute;left:-.04em;right:-.06em;top:26%;bottom:4%;background:linear-gradient(90deg,rgba(var(--mrgb),0) 0%,rgba(var(--mrgb),.92) 3%,rgba(var(--mrgb),.82) 55%,rgba(var(--mrgb),.95) 88%,rgba(var(--mrgb),0) 100%);transform:rotate(-.7deg)}
+.wm b{position:relative;font-weight:inherit}.wm i{font-style:normal}
+.top .tr{font:500 12px var(--lbl);color:var(--faint)}.top .tr a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 28px 80px;display:grid;gap:16px}
+.c{background:var(--card);border:0;border-radius:3px;box-shadow:none;padding:20px 24px}
+.search-card{background:#F4DEAC}
+.search-card h1{color:#22211E}
+#res{background:#FFFDF8}
+#cl{background:#EFE1CC}
+
+h1{font:700 26px/1.1 var(--ar);font-stretch:88%;letter-spacing:-.015em;margin:0 0 4px;color:var(--lal)}
+.sub{font:500 14.5px/1.45 var(--tt);color:var(--soft);margin:0 0 14px}.sub b{color:var(--ink);font-weight:600}
+form{display:flex;gap:8px}
+#q{flex:1;font:500 18px var(--tt);padding:11px 14px;border:0;border-radius:2px;background:#FFFDF8;color:var(--ink);min-width:0}
+#q:focus{outline:2px solid #22211E}
+.btn{font:700 13.5px/1 var(--lbl);border:0;background:#22211E;color:#FFFDF8;padding:0 18px;border-radius:2px;cursor:pointer}
+.btn:hover{background:#7E211C;color:#FDF8EF}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.chips span{font:500 12px var(--lbl);color:var(--faint);margin-right:2px}
+.chip{font:500 12.5px/1 var(--lbl);border:0;background:rgba(34,33,30,.10);border-radius:2px;padding:6px 10px;cursor:pointer;color:#22211E}
+.chip .lg{width:14px;height:14px;margin-right:5px}
+.chip:hover,.chip.on{background:#22211E;color:#F4DEAC}
+.chip.u{font-family:var(--ur);font-size:14px;line-height:1.3;padding:4px 10px}
+
+h2{font:650 16px/1.25 var(--ar);margin:0 0 2px}h2 em,.say em{font-style:normal;color:var(--lal)}em.u{font-family:var(--ur)}
+.note{font:400 12px/1.4 var(--lbl);color:var(--faint);margin:0 0 10px}
+.say{font:500 19px/1.4 var(--tt);margin:0 0 16px;max-width:60ch}.say b{font-weight:600}
+.two{display:grid;grid-template-columns:1.55fr 1fr;gap:34px;align-items:start}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:500 12.5px var(--tt);min-height:18px;margin-bottom:2px}.legend i{display:inline-block;width:14px;height:3px;border-radius:1px;vertical-align:middle;margin-right:6px}
+#main{width:100%;display:block;cursor:pointer;user-select:none}
+#main text{font:500 11px var(--lbl);fill:rgba(34,33,30,.55)}#main text.pk{fill:#22211E;font-weight:700}
+.bars{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:3px;align-items:center;font-size:13px}
+.bars>*{cursor:pointer}.bars .nm{font-weight:500;white-space:nowrap}
+.bars .v{font:500 12px var(--lbl);font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+.bars .b{height:14px;background:rgba(var(--irgb),.07);border-radius:1px;overflow:hidden}.bars .b i{display:block;height:100%;background:rgba(158,43,37,.45);border-radius:1px}
+.bars .on.nm{font-weight:700;color:var(--lal)}.bars .on.b i{background:var(--lal)}.bars .on.v{color:var(--lal);font-weight:700}
+.clipbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.clips{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 16px;align-items:start}
+.clip{color:inherit;display:block;min-width:0;cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit}
+.clip .im{position:relative;aspect-ratio:16/9;border-radius:2px;overflow:hidden;background:#e7e4dc;border:0}
+.clip .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.clip .at{position:absolute;right:6px;bottom:6px;background:rgba(20,20,20,.85);color:#fff;font:700 11px var(--lbl);padding:3px 6px;border-radius:2px}
+.clip:hover .im,.clip:focus-visible .im{outline:3px solid var(--marigold)}
+.clip .src{font:400 12px/1.4 var(--lbl);color:var(--faint);margin-top:7px}
+.clip .ti{font:600 13.5px/1.3 var(--tt);margin:1px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.clip .qt{font-size:12.5px;line-height:1.45;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.qt.u,.ln .ur{font-family:var(--ur);direction:rtl;text-align:right}.clip .qt.u{font-size:14px;line-height:1.8}
+mark{background:rgba(var(--mrgb),.5);color:var(--ink);padding:0 1px;border-radius:2px}
+.msg{color:var(--soft);font:500 14px var(--tt);padding:8px 0}
+.foot{font-size:12px;color:var(--faint);max-width:86ch}.foot a{color:inherit}
+#tt{position:fixed;z-index:90;background:#1F1D1B;color:#F4EFE6;font:12.5px/1.45 var(--t);padding:7px 10px;border-radius:3px;display:none;pointer-events:none;white-space:pre-line}
+.hide{display:none!important}
+#rd{position:fixed;inset:0;z-index:80;background:rgba(30,28,24,.55);display:none;padding:28px}
+#rd.on{display:flex;align-items:center;justify-content:center}
+.rdc{background:#fff;border-radius:3px;width:min(1180px,100%);height:min(720px,100%);display:grid;grid-template-columns:1.15fr 1fr;overflow:hidden;position:relative}
+.rdl{padding:20px 22px;display:flex;flex-direction:column;min-width:0;background:#FBFAF7;border-right:1px solid var(--hair)}
+.rdl iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:2px;background:#111}
+.rdl .src{font:400 11px var(--lbl);color:var(--faint);margin-top:14px}.rdl h3{font:650 17px/1.3 var(--ar);margin:2px 0 8px}
+.rdl a{color:var(--ink);font:500 13px var(--tt)}
+.rdr{display:flex;flex-direction:column;min-height:0;min-width:0}
+.rdh{padding:14px 20px 10px;border-bottom:1px solid var(--hair);display:flex;gap:8px;align-items:center;font:500 13px var(--tt);color:var(--soft)}
+.rdh b{color:var(--ink)}.rdh .sp{flex:1}
+.x{border:0;background:none;font:500 22px/1 var(--t);cursor:pointer;color:var(--soft);padding:0 4px}
+#page{overflow:auto;flex:1;background:#FBF8F0;padding:18px 14px 26px}
+#slug{font:400 12px var(--lbl);letter-spacing:.04em;text-transform:uppercase;text-align:center;color:var(--soft);padding:0 0 12px;border-bottom:1px dashed rgba(var(--irgb),.25);margin:0 12px 10px}
+#lines{padding:0}
+.lg{width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:6px;object-fit:cover;border:1px solid var(--hair)}
+.rel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-6px 0 16px;font:500 12.5px var(--tt);color:var(--faint)}
+.rel span{font:400 11px var(--lbl);letter-spacing:-.01em}
+.rel .gap{width:14px}
+.ln{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:7px 12px;border-radius:2px;cursor:pointer}
+.ln:hover{background:rgba(var(--irgb),.05)}.ln.hit{background:rgba(var(--mrgb),.16)}.ln.now{box-shadow:inset 3px 0 0 var(--lal)}
+.ln .tm{font:400 11px var(--lbl);color:var(--faint);font-variant-numeric:tabular-nums;padding-top:3px}
+.ln .en{font:400 14.5px/1.5 'Courier Prime',Courier,monospace}.ln .ur{font-family:'Noto Nastaliq Urdu',var(--ur);font-size:14.5px;line-height:2.5;color:var(--soft)}
+body.en .ln .ur,body.ur .ln .en{display:none}
+@media (max-width:900px){.clips{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.rdc{grid-template-columns:1fr;grid-template-rows:auto 1fr}#rd{padding:8px}}
+</style><meta name="robots" content="noindex,nofollow">
+</head><body>
+<header class="top"><a class="wm" href="index.html"><b>semicolon<i>;</i></b></a><span class="tr">Explore / Pakistani TV news · <a href="sheet.html?d=tv-pk">about this data</a></span></header><script src="site.js"></script>
+<div class="wrap">
+  <section class="c search-card">
+    <h1>Search what was said on Pakistani TV news</h1>
+    <p class="sub" id="sub">Search transcripts in English or Urdu.</p>
+    <form id="f"><input id="q" autocomplete="off" spellcheck="false" placeholder="establishment, IMF, Gaza"><button class="btn">Search</button></form>
+    <div class="chips" id="presets"><span>Try</span></div>
+  </section>
+
+  <section class="c hide" id="res">
+    <p class="say" id="say"></p><div class="rel hide" id="rel"></div>
+    <div class="two">
+      <div><h2>Over time</h2><p class="note" id="t-n">Weekly share of airtime (five-week average). Click a week to see clips from it.</p><div class="legend" id="legend"></div><svg id="main" height="180"></svg></div>
+      <div><h2>By channel</h2><p class="note">Across all years. Click a channel to track it over time.</p><div class="bars" id="bars"></div></div>
+    </div>
+  </section>
+
+  <section class="c" id="cl">
+    <h2 id="cl-h"></h2><p class="note" id="cl-n"></p>
+    <div class="clipbar hide" id="cl-ch"></div>
+    <div class="clips" id="clips"></div>
+  </section>
+
+  <p class="foot">We measure the share of transcribed airtime mentioning your search term for each channel and week. Using airtime share rather than video counts prevents channels that upload long bulletins from skewing the comparison against channels that upload short clips. Both the Urdu transcripts and English translations are machine-generated and contain errors. Weeks with too little transcribed airtime are left blank. <a href="sheet.html?d=tv-pk">See the data sheet for known gaps.</a></p>
+</div>
+<div id="rd"><div class="rdc">
+  <div class="rdl"><div id="rd-v"></div><div class="src" id="rd-s"></div><h3 id="rd-t"></h3><a id="rd-y" target="_blank" rel="noopener">Open on YouTube</a></div>
+  <div class="rdr"><div class="rdh"><b>Transcript</b><span id="rd-c"></span><span class="sp"></span><button class="chip" data-l="both">Both</button><button class="chip" data-l="en">English</button><button class="chip" data-l="ur">Urdu</button><button class="x" id="rd-x" aria-label="Close">×</button></div><div id="page"><div id="slug"></div><div id="lines"></div></div></div>
+</div></div>
+<div id="tt"></div>
+<script>
+const API='https://api.semicolon.pk/',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],tt=$('#tt');
+const COL=['#9E2B25','#22211E','#C98A12'],AR=/[؀-ۿ]/;
+const PRESETS=['Maryam Nawaz','establishment','PTI','Asim Munir','IMF','Gaza','inflation','Supreme Court','مہنگائی','سیلاب'];
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WT=[1,2,3,2,1],MINALL=120000,MINCH=6000;
+let M=null,S={terms:[],series:[],w:null,ch:''};
+const wk=w=>{const d=new Date(w+'T00:00:00Z');return d.getUTCDate()+' '+MN[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cname=c=>M.names[M.channels.indexOf(c)]||c;
+const logo=c=>`<img class="lg" src="img/tv-pk/logo/${c}.jpg" alt="">`;
+function rate(x,unit){if(x==null)return '';const per=unit||(x>=.01?100:1000),v=x*per;return (v>=10?Math.round(v):v>=1?v.toFixed(1).replace(/\.0$/,''):v>0?v.toFixed(1):'0')+' in '+per.toLocaleString()}
+function tip(t,x,y){tt.textContent=t;tt.style.display='block';tt.style.left=Math.max(8,Math.min(x+14,innerWidth-tt.offsetWidth-8))+'px';tt.style.top=(y+16)+'px'}
+const J=u=>fetch(API+u).then(r=>r.json());
+const tag=s=>`<em class="${s.ur?'u':''}">${esc(s.q)}</em>`;
+
+function state(v){const u=new URL(location);['q','w','ch','v'].forEach(k=>u.searchParams.delete(k));if(S.terms.length)u.searchParams.set('q',S.terms.join(', '));if(S.w)u.searchParams.set('w',S.w);if(S.ch)u.searchParams.set('ch',S.ch);if(v)u.searchParams.set('v',v);history.replaceState(null,'',u)}
+function smooth(n,d,min){return n.map((_,i)=>{let a=0,b=0;WT.forEach((w,k)=>{const j=i+k-2;if(j>=0&&j<n.length){a+=w*n[j];b+=w*d[j]}});return b>=min?a/b:null})}
+const sumCh=g=>M.weeks.map((_,i)=>g.reduce((a,r)=>a+r[i],0));
+let DALL=null;
+
+async function search(raw,keep){
+ const terms=raw.split(',').map(s=>s.trim()).filter(Boolean).slice(0,3);if(!terms.length)return wall();
+ $('#q').value=terms.join(', ');
+ const rs=await Promise.all(terms.map(t=>J('term?q='+encodeURIComponent(t))));
+ S.terms=rs.map(r=>r.q);
+ S.series=rs.map(r=>{const g=M.channels.map(()=>M.weeks.map(()=>0));(r.pts||[]).forEach(p=>{const [c,w,n]=p.split('.').map(Number);g[c][w]=n});const tot=sumCh(g);return{q:r.q,ur:r.ur,grid:g,tot,line:smooth(tot,DALL,MINALL),none:!(r.pts||[]).length,toolong:r.toolong}});
+ if(!keep){S.ch='';S.w=peak(S.series[0].line)}
+ draw();clips();state();related();
+ $$('#presets .chip').forEach(c=>c.classList.toggle('on',S.terms.includes(c.dataset.q)));
+}
+let relSeq=0;
+async function related(){
+ const el=$('#rel'),seq=++relSeq;el.classList.add('hide');if(S.terms.length!==1||S.series[0].none)return;
+ let r;try{r=await J('related?q='+encodeURIComponent(S.terms[0]))}catch(e){return}
+ if(seq!==relSeq||!r||r.error)return;const ch=a=>(a||[]).map(t=>`<button type="button" class="chip${AR.test(t)?' u':''}" data-q="${esc(t)}">${esc(t)}</button>`).join('');
+ const o=ch(r.other),sm=ch(r.same);if(!o&&!sm)return;
+ el.innerHTML=(o?`<span>${r.ur?'In English':'In Urdu'}</span>${o}`:'')+(o&&sm?'<i class="gap"></i>':'')+(sm?`<span>Often said with</span>${sm}`:'');
+ el.classList.remove('hide');el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>search(c.dataset.q));
+}
+function peak(line){let b=-1,bi=null;line.forEach((v,i)=>{if(v!=null&&v>b){b=v;bi=i}});return bi==null?null:M.weeks[bi]}
+function nice(v){const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+
+function draw(){
+ const s0=S.series[0],N=M.weeks.length,ci=S.ch?M.channels.indexOf(S.ch):-1;$('#res').classList.remove('hide');
+ const share=c=>{const n=s0.grid[c].reduce((a,b)=>a+b,0),d=M.denom[c].reduce((a,b)=>a+b,0);return d?n/d:0};
+ const N0=s0.tot.reduce((a,b)=>a+b,0),D0=DALL.reduce((a,b)=>a+b,0),order=M.channels.map((_,c)=>c).sort((a,b)=>share(b)-share(a)),pw=peak(s0.line);
+ if(s0.none)$('#say').innerHTML=s0.toolong?`${tag(s0)} is longer than two words. Trends only cover one- or two-word searches.`:`${tag(s0)} appears in fewer than ${M.min} minutes of airtime, too little to chart.`;
+ else $('#say').innerHTML=`${tag(s0)} comes up in about <b>${rate(N0/D0)} minutes</b> of airtime, most often on <b>${esc(M.names[order[0]])}</b>.`+(pw?` Mentions peaked in the week of <b>${wk(pw)}</b>.`:'');
+ let lines=[];
+ if(S.series.length>1)lines=S.series.map((s,k)=>({name:s.q,col:COL[k],pts:s.line,wd:k?1.8:2.4,raw:i=>[s.tot[i],DALL[i]]}));
+ else{if(ci>=0)lines.push({name:M.names[ci],col:COL[0],pts:smooth(s0.grid[ci],M.denom[ci],MINCH),wd:2.4,raw:i=>[s0.grid[ci][i],M.denom[ci][i]]});
+  lines.push({name:'All channels',col:ci>=0?'rgba(34,33,30,.38)':COL[0],pts:s0.line,wd:ci>=0?1.6:2.4,raw:i=>[s0.tot[i],DALL[i]]})}
+ $('#legend').innerHTML=lines.length>1?lines.map(l=>`<span><i style="background:${l.col}"></i>${esc(l.name)}</span>`).join(''):'';
+ const svg=$('#main'),W=svg.clientWidth||640,H=180,L=6,R=6,T=18,B=22;
+ const mx=Math.max(1e-6,...lines.flatMap(l=>l.pts).filter(v=>v!=null)),st=nice(mx/2.2),top=Math.max(mx*1.18,st*1.04),unit=top>=.02?100:1000,x=i=>L+(W-L-R)*(i+.5)/N,y=v=>T+(H-T-B)*(1-v/top);
+ let h='';
+ [0,1,2].forEach(k=>{const v=st*k;if(v>top)return;h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(34,33,30,${k?.09:.3})"/>`;if(k)h+=`<text x="${L+2}" y="${y(v)-4}">${rate(v,unit)} minutes</text>`});
+ M.weeks.forEach((w,i)=>{const d=new Date(w+'T00:00:00Z'),mo=d.getUTCMonth();if(d.getUTCDate()<=7&&mo%3===0)h+=`<line x1="${x(i)}" x2="${x(i)}" y1="${H-B}" y2="${H-B+4}" stroke="rgba(34,33,30,.3)"/><text x="${x(i)}" y="${H-5}" text-anchor="middle">${MN[mo]} ${d.getUTCFullYear()}</text>`});
+ if(S.w){const i=M.weeks.indexOf(S.w);h+=`<rect x="${x(i)-5}" y="${T}" width="10" height="${H-T-B}" rx="2" fill="rgba(227,172,59,.45)"/>`}
+ [...lines].reverse().forEach(l=>{let d='',pen=false;l.pts.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true});h+=`<path d="${d}" fill="none" stroke="${l.col}" stroke-width="${l.wd}" stroke-linejoin="round" stroke-linecap="round"/>`});
+ const l0=lines[0],pk=peak(l0.pts);if(pk){const i=M.weeks.indexOf(pk),px=x(i),py=y(l0.pts[i]);h+=`<circle cx="${px}" cy="${py}" r="4" fill="${l0.col}"/><text class="pk" x="${px>W*.75?px-8:px+8}" y="${Math.max(12,py-6)}" text-anchor="${px>W*.75?'end':'start'}">peak: ${wk(pk)}</text>`}
+ h+=`<line id="gd" y1="${T}" y2="${H-B}" stroke="rgba(34,33,30,.35)" stroke-dasharray="3 3" style="display:none"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;
+ const at=e=>{const r=svg.getBoundingClientRect();return Math.max(0,Math.min(N-1,Math.floor(((e.clientX-r.left)/r.width*W-L)/(W-L-R)*N)))};
+ svg.onmousemove=e=>{const i=at(e),g=svg.querySelector('#gd');g.setAttribute('x1',x(i));g.setAttribute('x2',x(i));g.style.display='';
+  tip('Week of '+wk(M.weeks[i])+'\n'+lines.map(l=>{const [n,d]=l.raw(i);return `${l.name}: ${d<300?'too little airtime':n.toLocaleString()+' of '+d.toLocaleString()+' minutes'}`}).join('\n'),e.clientX,e.clientY)};
+ svg.onmouseleave=()=>{tt.style.display='none';svg.querySelector('#gd').style.display='none'};
+ svg.onclick=e=>{S.w=M.weeks[at(e)];draw();clips();state()};
+ const bm=Math.max(1e-9,...order.map(share));
+ $('#bars').innerHTML=order.map(c=>{const on=c===ci?' on':'';return `<span class="nm${on}" data-c="${c}">${logo(M.channels[c])}${esc(M.names[c])}</span><span class="b${on}" data-c="${c}"><i style="width:${(100*share(c)/bm).toFixed(1)}%"></i></span><span class="v${on}" data-c="${c}">${rate(share(c),bm>=.01?100:1000)}</span>`}).join('');
+ $$('#bars>*').forEach(el=>el.onclick=()=>{const c=M.channels[+el.dataset.c];S.ch=S.ch===c?'':c;draw();clips();state()});
+}
+
+function hl(txt,q){let html=esc(txt||'');if(!q)return html;const e=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=AR.test(q)?new RegExp(e,'g'):new RegExp('\\b'+e.split(' ').join('[^a-z0-9]+')+'\\b','gi');return html.replace(re,m=>'<mark>'+m+'</mark>')}
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function card(v,q){
+ const ur=AR.test(q),txt=ur?v.ur:v.en,other=ur?v.en:'';
+ return `<button class="clip" data-id="${v.id}" data-s="${v.s||0}"><div class="im"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="">${v.s?`<span class="at">at ${mmss(v.s)}</span>`:''}</div><div class="src">${logo(v.ch)}${esc(cname(v.ch))} · ${esc(v.d||'no date')}</div><div class="ti">${esc(v.title||'')}</div>${txt?`<div class="qt${ur?' u':''}">${hl(txt,q)}</div>`:''}${other?`<div class="qt" style="margin-top:3px;opacity:.75">${esc(other)}</div>`:''}</button>`;
+}
+const wire=()=>$$('#clips .clip').forEach(b=>b.onclick=()=>reader(b.dataset.id,+b.dataset.s));
+let clipSeq=0;
+async function clips(){
+ const q=S.terms[0];if(!q||!S.w){$('#cl-h').textContent='';$('#cl-n').textContent='';$('#clips').innerHTML='<p class="msg">No week to show.</p>';$('#cl-ch').classList.add('hide');return}
+ const seq=++clipSeq;$('#cl-h').innerHTML=`Videos from the week of ${wk(S.w)} mentioning ${tag(S.series[0])}`;$('#cl-n').textContent='Searching…';
+ $('#cl-ch').classList.remove('hide');$('#cl-ch').innerHTML=`<button class="chip${S.ch?'':' on'}" data-c="">All channels</button>`+M.channels.map((c,i)=>`<button class="chip${S.ch===c?' on':''}" data-c="${c}">${logo(c)}${esc(M.names[i])}</button>`).join('');
+ $$('#cl-ch .chip').forEach(b=>b.onclick=()=>{S.ch=b.dataset.c;draw();clips();state()});
+ let r;try{r=await J(`clips?q=${encodeURIComponent(q)}&w=${S.w}&ch=${S.ch}`)}catch(e){r={error:1}}
+ if(seq!==clipSeq)return;
+ if(r.error||!r.clips){$('#cl-n').textContent='';$('#clips').innerHTML='<p class="msg">Search didn\'t respond. Try again in a moment.</p>';return}
+ $('#cl-n').textContent=r.total?`Showing ${r.clips.length} random videos out of ${r.total.toLocaleString()}. Click one to watch it alongside its transcript.`:'';
+ $('#clips').innerHTML=r.clips.length?r.clips.map(v=>card(v,q)).join(''):`<p class="msg">No clips from ${S.ch?esc(cname(S.ch)):'any channel'} mention it that week.</p>`;wire();
+}
+function wall(){
+ S={terms:[],series:[],w:null,ch:''};$('#res').classList.add('hide');$('#cl-ch').classList.add('hide');state();
+ const pick=[...M.wall].sort(()=>Math.random()-.5).slice(0,12);
+ $('#cl-h').innerHTML='12 random videos <button class="chip" id="shuf" style="margin-left:8px;vertical-align:2px">Shuffle</button>';$('#cl-n').textContent='Click a video to watch it alongside its transcript.';
+ $('#clips').innerHTML=pick.map(w=>card({id:w[0],ch:w[1],title:w[2],d:w[3]},'')).join('');$('#shuf').onclick=wall;wire();
+}
+
+let RD=null;
+function seek(s){const f=$('#rd-v iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[s,true]}),'*'),f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');$$('.ln').forEach(l=>l.classList.toggle('now',+l.dataset.s===s))}
+async function reader(id,s){
+ const q=S.terms[0]||'';$('#rd').classList.add('on');document.body.style.overflow='hidden';state(id);
+ $('#rd-v').innerHTML=`<iframe allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube-nocookie.com/embed/${id}?start=${s||0}&enablejsapi=1&rel=0"></iframe>`;
+ $('#rd-t').textContent='';$('#rd-s').textContent='';$('#rd-c').textContent='';$('#lines').innerHTML='<p class="msg" style="padding:14px">Loading transcript…</p>';$('#rd-y').href=`https://www.youtube.com/watch?v=${id}${s?'&t='+s+'s':''}`;
+ let v;try{v=await J('video?id='+id)}catch(e){v={error:1}}
+ if(v.error){$('#lines').innerHTML='<p class="msg" style="padding:14px">No transcript available for this video.</p>';return}
+ RD=v;$('#rd-t').textContent=v.title||'';$('#rd-s').innerHTML=`${logo(v.ch)}${esc(cname(v.ch))} · ${esc(v.d||'')}${v.dur?' · '+mmss(v.dur)+' long':''}`;$('#slug').textContent=`${cname(v.ch)} · ${v.d||''}`;
+ const ur=AR.test(q);let hits=0;
+ $('#lines').innerHTML=v.lines.map(([t,u,e])=>{const a=hl(e,ur?'':q),b=hl(u,ur?q:''),hit=q&&(a.includes('<mark>')||b.includes('<mark>'));if(hit)hits++;return `<div class="ln${hit?' hit':''}" data-s="${t}"><span class="tm">${mmss(t)}</span><div><div class="en">${a}</div><div class="ur">${b}</div></div></div>`}).join('')||'<p class="msg" style="padding:14px">No transcript available for this video.</p>';
+ $('#rd-c').textContent=q?`· ${hits} line${hits===1?'':'s'} with "${q}"`:`· ${v.lines.length.toLocaleString()} lines`;
+ $$('.ln').forEach(l=>l.onclick=()=>seek(+l.dataset.s));
+ const tgt=$$('.ln').filter(l=>+l.dataset.s<=(s||0)).pop()||$('.ln.hit');if(tgt){tgt.classList.add('now');tgt.scrollIntoView({block:'center'})}
+}
+function closeRd(){$('#rd').classList.remove('on');$('#rd-v').innerHTML='';document.body.style.overflow='';state()}
+
+(async()=>{
+ $('#presets').insertAdjacentHTML('beforeend',PRESETS.map(p=>`<button type="button" class="chip${AR.test(p)?' u':''}" data-q="${p.toLowerCase()}">${p}</button>`).join(''));
+ $$('#presets .chip').forEach(c=>c.onclick=()=>search(c.dataset.q));
+ $('#f').onsubmit=e=>{e.preventDefault();search($('#q').value)};
+ $('#rd-x').onclick=closeRd;$('#rd').onclick=e=>{if(e.target.id==='rd')closeRd()};addEventListener('keydown',e=>{if(e.key==='Escape')closeRd()});
+ $$('.rdh .chip').forEach(b=>b.onclick=()=>{document.body.classList.remove('en','ur');if(b.dataset.l!=='both')document.body.classList.add(b.dataset.l);$$('.rdh .chip').forEach(x=>x.classList.toggle('on',x===b))});$('.rdh .chip').classList.add('on');
+ try{M=await J('meta')}catch(e){$('#clips').innerHTML='<p class="msg">Can\'t reach the search service right now.</p>';return}
+ DALL=sumCh(M.denom);
+ const tot=DALL.reduce((a,b)=>a+b,0);$('#sub').innerHTML=`Search transcripts from <b>${Math.round(tot/60).toLocaleString()} hours</b> of news across <b>ten channels</b>, in English or Urdu. Separate up to three terms with commas to compare them.`;
+ const Q=new URLSearchParams(location.search);
+ if(Q.get('q')){S.w=Q.get('w');S.ch=Q.get('ch')||'';await search(Q.get('q'),!!Q.get('w'))}else wall();
+ if(Q.get('v'))reader(Q.get('v'),0);
+ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.series.length)draw()},150)});
+})();
+</script>
+</body></html>

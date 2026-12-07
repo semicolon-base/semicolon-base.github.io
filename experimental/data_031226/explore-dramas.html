@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · Pakistani TV dramas</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Iosevka+Charon:ital,wght@0,400;0,500;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Nastaliq+Urdu:wght@400;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<!--
+  semicolon explore page: Pakistani TV dramas (Urdu Whisper transcripts of YouTube episodes).
+  Counts are prepared in advance: episodes per channel per year for every Urdu word and word pair.
+  Scenes of a year and the transcript of an episode come from a small lookup service at api/dramas/ .
+  How it is built: explore-build/dramas/README.md
+-->
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Franklin;src:url(fonts/franklin-800.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:InterTight;src:url(fonts/intertight-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:InterTight;src:url(fonts/intertight-600.woff2) format("woff2");font-weight:600}
+/* design system: sheets/design-system/ (Deep Chalk + Crisp Sharp). --mono is the label font: switch it here in one line. */
+:root{--canvas:#E6DFCF;--card:#FFFDF8;--ink:#22211E;--irgb:34,33,30;--lal:#9E2B25;--marigold:#E3AC3B;--mrgb:227,172,59;
+--soft:rgba(34,33,30,.66);--faint:rgba(34,33,30,.48);--hair:rgba(34,33,30,.11);
+--mono:"Iosevka Charon","Iosevka Aile",sans-serif;
+--t:Inter,"Helvetica Neue",Arial,sans-serif;--tt:InterTight,Inter,sans-serif;--ar:Archivo,Inter,sans-serif;--ur:"Noto Naskh Arabic","Geeza Pro",serif;--nq:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font:400 14px/1.5 var(--t);-webkit-font-smoothing:antialiased}
+.top{max-width:1180px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;justify-content:space-between}
+.wm{font:800 30px/1 Franklin;font-style:italic;letter-spacing:-.022em;color:var(--lal);position:relative;display:inline-block;padding:0 .12em;text-decoration:none}
+.wm:before{content:"";position:absolute;left:-.04em;right:-.06em;top:26%;bottom:4%;background:linear-gradient(90deg,rgba(var(--mrgb),0) 0%,rgba(var(--mrgb),.92) 3%,rgba(var(--mrgb),.82) 55%,rgba(var(--mrgb),.95) 88%,rgba(var(--mrgb),0) 100%);transform:rotate(-.7deg)}
+.wm b{position:relative;font-weight:inherit}.wm i{font-style:normal}
+.top .tr{font:500 12px var(--mono);color:var(--faint)}.top .tr a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 28px 80px;display:grid;gap:16px}.wrap>*{min-width:0}
+.c{background:var(--card);border:0;border-radius:3px;box-shadow:none;padding:20px 24px}
+.search-card{background:#F4DEAC}.search-card h1{color:#22211E}
+#res,#rom{background:#FFFDF8}
+#cl{background:#EFE1CC}
+h1{font:700 26px/1.1 var(--ar);font-stretch:88%;letter-spacing:-.015em;margin:0 0 4px;color:var(--lal)}
+.sub{font:500 14.5px/1.45 var(--tt);color:var(--soft);margin:0 0 14px}.sub b{color:var(--ink);font-weight:600}
+form{display:flex;gap:8px}
+#q{flex:1;font:500 18px var(--tt);padding:11px 14px;border:0;border-radius:2px;background:#FFFDF8;color:var(--ink);min-width:0}
+#q.u{font:400 19px/1.4 var(--ur)}
+#q:focus{outline:2px solid #22211E}
+.btn{font:700 13.5px/1 var(--mono);border:0;background:#22211E;color:#FFFDF8;padding:0 18px;border-radius:2px;cursor:pointer}.btn:hover{background:#7E211C;color:#FDF8EF}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}.chips>span{font:500 12px var(--mono);color:var(--faint);margin-right:2px}
+.chip{font:500 12.5px/1 var(--mono);border:0;background:rgba(34,33,30,.10);border-radius:2px;padding:6px 10px;cursor:pointer;color:#22211E}
+.chip:hover,.chip.on{background:#22211E;color:#F4DEAC}
+.chip.u{padding:2px 10px 3px}.chip.u b{font:400 15px/1.5 var(--ur)}.chip small{font:500 11px var(--mono);color:var(--faint);margin-left:6px}.chip:hover small,.chip.on small{color:rgba(244,222,172,.75)}
+h2{font:650 16px/1.25 var(--ar);margin:0 0 2px}h2 em,.say em{font-style:normal;color:var(--lal)}em.u{font-family:var(--ur);font-weight:600}
+.note{font:400 12px/1.4 var(--mono);color:var(--faint);margin:0 0 10px}
+.say{font:500 19px/1.5 var(--tt);margin:0 0 16px;max-width:62ch}.say b{font-weight:600}.say .gl{color:var(--soft);font-weight:500}
+.two{display:grid;grid-template-columns:1.55fr 1fr;gap:34px;align-items:start}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:500 12.5px var(--tt);min-height:18px;margin-bottom:2px}.legend i{display:inline-block;width:14px;height:3px;border-radius:1px;vertical-align:middle;margin-right:6px}.legend .u{font-family:var(--ur)}
+#main{width:100%;display:block;cursor:pointer;user-select:none}
+#main text{font:500 11px var(--mono);fill:rgba(34,33,30,.55)}#main text.pk{fill:#22211E;font-weight:700}
+.bars{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:5px;align-items:center;font-size:13px}
+.bars>*{cursor:pointer}.bars .nm{font-weight:500;white-space:nowrap}.bars .v{font:500 12px var(--mono);font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+.bars .b{height:14px;background:rgba(var(--irgb),.07);border-radius:1px;overflow:hidden}.bars .b i{display:block;height:100%;background:rgba(158,43,37,.45);border-radius:1px}
+.bars .on.nm{font-weight:700;color:var(--lal)}.bars .on.b i{background:var(--lal)}.bars .on.v{color:var(--lal);font-weight:700}
+.clipbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.clips{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 16px;align-items:start}
+.clip{color:inherit;display:block;min-width:0;cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit}
+.clip .im{position:relative;aspect-ratio:16/9;border-radius:2px;overflow:hidden;background:#e7e4dc;border:0}
+.clip .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.clip .at{position:absolute;right:6px;bottom:6px;background:rgba(20,20,20,.85);color:#fff;font:700 11px var(--mono);padding:3px 6px;border-radius:2px}
+.clip:hover .im,.clip:focus-visible .im{outline:3px solid var(--marigold)}
+.clip .src{font:400 12px/1.4 var(--mono);color:var(--faint);margin-top:7px}
+.clip .ti{font:600 13.5px/1.3 var(--tt);margin:1px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.clip .qt{font-family:var(--ur);direction:rtl;text-align:right;font-size:15px;line-height:1.8;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.clip .nh{font:400 11.5px var(--mono);color:var(--faint);margin-top:2px}
+mark{background:rgba(var(--mrgb),.5);color:var(--ink);padding:0 1px;border-radius:2px}
+.msg{color:var(--soft);font:500 14px var(--tt);padding:8px 0}
+.roman{font:500 16px/1.5 var(--tt);margin:0;max-width:66ch}.roman .chips{margin-top:10px}
+.foot{font-size:12px;color:var(--faint);max-width:90ch}.foot a{color:inherit}
+#tt{position:fixed;z-index:90;background:#1F1D1B;color:#F4EFE6;font:12.5px/1.45 var(--t);padding:7px 10px;border-radius:3px;display:none;pointer-events:none;white-space:pre-line}
+.hide{display:none!important}
+/* the episode beside its transcript, in the script look of the TV page */
+#rd{position:fixed;inset:0;z-index:80;background:rgba(30,28,24,.55);display:none;padding:28px}
+#rd.on{display:flex;align-items:center;justify-content:center}
+.rdc{background:#fff;border-radius:3px;width:min(1180px,100%);height:min(720px,100%);display:grid;grid-template-columns:1.15fr 1fr;overflow:hidden;position:relative}
+.rdl{padding:20px 22px;display:flex;flex-direction:column;min-width:0;background:#FBFAF7;border-right:1px solid var(--hair)}
+.rdl iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:2px;background:#111}
+.rdl .src{font:400 12px var(--mono);color:var(--faint);margin-top:14px}.rdl h3{font:650 17px/1.3 var(--ar);margin:2px 0 4px}
+.rdl .yt{font-size:12.5px;color:var(--soft);margin:0 0 8px}
+.rdl a{color:var(--ink);font:500 13px var(--tt)}
+.rdr{display:flex;flex-direction:column;min-height:0;min-width:0}
+.rdh{padding:14px 20px 10px;border-bottom:1px solid var(--hair);display:flex;gap:8px;align-items:center;font:500 13px var(--tt);color:var(--soft)}
+.rdh b{color:var(--ink)}.rdh .sp{flex:1}
+.x{border:0;background:none;font:500 22px/1 var(--t);cursor:pointer;color:var(--soft);padding:0 4px}
+#page{overflow:auto;flex:1;background:#FBF8F0;padding:18px 14px 26px}
+#slug{font:400 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;text-align:center;color:var(--soft);padding:0 0 12px;border-bottom:1px dashed rgba(var(--irgb),.25);margin:0 12px 10px}
+#lines{padding:0}
+.ln{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:5px 12px;border-radius:2px;cursor:pointer}
+.ln:hover{background:rgba(var(--irgb),.05)}.ln.hit{background:rgba(var(--mrgb),.16)}.ln.now{box-shadow:inset 3px 0 0 var(--lal)}
+.ln .tm{font:400 11px var(--mono);color:var(--faint);font-variant-numeric:tabular-nums;padding-top:8px}
+.ln .ur{font-family:var(--nq);font-size:15px;line-height:2.4;direction:rtl;text-align:right;color:var(--ink)}
+.ln .ur .lat{font-family:'Courier Prime',Courier,monospace;font-size:14px}
+.ln.th .ur{color:var(--faint)}.ln .tag{font:400 11px var(--mono);color:var(--faint);direction:ltr;text-align:right}
+@media (max-width:900px){.clips{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}#rd{padding:14px}.rdc{grid-template-columns:1fr 1fr}.rdl{padding:14px}}
+@media (max-width:720px){.rdc{grid-template-columns:1fr;grid-template-rows:auto 1fr}#rd{padding:8px}.rdl iframe{max-height:34vh}}
+</style><meta name="robots" content="noindex,nofollow">
+</head><body>
+<header class="top"><a class="wm" href="index.html"><b>semicolon<i>;</i></b></a><span class="tr">Explore / Pakistani TV dramas · <a href="sheet.html?d=tv-dramas">about this data</a></span></header><script src="site.js"></script>
+<div class="wrap">
+  <section class="c search-card">
+    <h1>Search 24,900 episodes of Pakistani TV dramas</h1>
+    <p class="sub" id="sub">Search Urdu drama dialogue to track frequency over time, compare channels, and jump straight to the scene.</p>
+    <form id="f"><input id="q" class="u" dir="auto" lang="ur" autocomplete="off" spellcheck="false" placeholder="طلاق"><button class="btn">Search</button></form>
+    <div class="chips" id="presets"><span>Try</span></div>
+  </section>
+
+  <section class="c hide" id="rom"></section>
+
+  <section class="c hide" id="res">
+    <p class="say" id="say"></p>
+    <div class="two">
+      <div><h2>Share of episodes by year</h2><p class="note" id="t-n">Each point is one year. Click a year to browse matching scenes below.</p><div class="legend" id="legend"></div><svg id="main" height="190"></svg></div>
+      <div><h2>By channel</h2><p class="note">Share of each channel's episodes across all years. Click a channel to track it over time.</p><div class="bars" id="bars"></div><p class="note" id="bars-n" style="margin-top:10px"></p></div>
+    </div>
+  </section>
+
+  <section class="c" id="cl">
+    <h2 id="cl-h"></h2><p class="note" id="cl-n"></p>
+    <div class="clipbar hide" id="cl-ch"></div>
+    <div class="clips" id="clips"></div>
+  </section>
+
+  <p class="foot" id="foot">Counts are by episode: each episode counts once if the term appears anywhere in its dialogue, no matter how many times it is repeated (which also guards against transcription loops). Theme songs, recurring intro or outro lines, and music markers are excluded. Transcripts were generated automatically from audio using Whisper in Urdu only, so they contain recognition errors and don't identify speakers. Episodes are dated from the year in their title when present, or otherwise their YouTube upload year. Years with fewer than 300 episodes are left blank. <a href="sheet.html?d=tv-dramas">See the data sheet for known gaps.</a></p>
+</div>
+<div id="rd"><div class="rdc">
+  <div class="rdl"><div id="rd-v"></div><div class="src" id="rd-s"></div><h3 id="rd-t"></h3><p class="yt" id="rd-yt"></p><a id="rd-y" target="_blank" rel="noopener">Open on YouTube</a></div>
+  <div class="rdr"><div class="rdh"><b>Transcript</b><span id="rd-c"></span><span class="sp"></span><button class="x" id="rd-x" aria-label="Close">×</button></div><div id="page"><div id="slug"></div><div id="lines"></div></div></div>
+</div></div>
+<div id="tt"></div>
+<script>
+const API='https://api.semicolon.pk/dramas/',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],tt=$('#tt');
+const COL=['#9E2B25','#2B2A27','#C98A12'],AR=/[؀-ۿ]/,LAT=/[a-z]/i,UC='ء-ي٠-٩ٮ-ۓە-ۿ';
+// example words with a plain English gloss, and Roman spellings a reader might type instead
+const EX=[['طلاق','divorce','talaq talak divorce'],['شادی','wedding','shadi shaadi wedding marriage'],['عزت','honour','izzat izat honour honor respect'],['نوکری','job','naukri nokri job work'],['پولیس','police','police polees'],['جہیز','dowry','jahez jahaiz jahez dowry'],['ساس','mother-in-law','saas mother-in-law'],['نکاح','marriage vow','nikah nikkah'],['نماز','prayer','namaz namaaz prayer'],['پیسے','money','paise paisay paisa money'],['خدا حافظ، اللہ حافظ','two goodbyes','khuda hafiz allah hafiz goodbye bye'],['ویزا','visa','visa']];
+const MINALL=300,MINCH=100,MINBAR=100;   // a year is left blank below this many episodes (all channels / one channel); a channel needs this many episodes for a bar
+let M=null,S={terms:[],series:[],y:null,ch:''},YI=[],DALL=null;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cname=c=>M.names[M.channels.indexOf(c)]||c;
+const GL={'خدا حافظ':'goodbye, "God keep you"','اللہ حافظ':'goodbye, "Allah keep you"'};
+const gloss=q=>{const e=EX.find(x=>x[0]===q);return e?e[1]:GL[q]||''};
+// "22 in 100 episodes": easier to read than a percentage
+function rate(x,unit){if(x==null)return '';const per=unit||(x>=.01?100:1000),v=x*per;return (v>=10?Math.round(v):v>=1?v.toFixed(1).replace(/\.0$/,''):v>0?v.toFixed(1):'0')+' in '+per.toLocaleString()}
+function tip(t,x,y){tt.textContent=t;tt.style.display='block';tt.style.left=Math.max(8,Math.min(x+14,innerWidth-tt.offsetWidth-8))+'px';tt.style.top=(y+16)+'px'}
+const J=u=>fetch(API+u).then(r=>r.json());
+const tag=s=>`<bdi><em class="u">${esc(s.q)}</em></bdi>${gloss(s.q)?` <span class="gl">(${esc(gloss(s.q))})</span>`:''}`;
+function state(v,t){const u=new URL(location);['q','y','ch','v','t'].forEach(k=>u.searchParams.delete(k));if(S.terms.length)u.searchParams.set('q',S.terms.join('، '));if(S.y)u.searchParams.set('y',S.y);if(S.ch)u.searchParams.set('ch',S.ch);if(v)u.searchParams.set('v',v);if(v&&t)u.searchParams.set('t',t);history.replaceState(null,'',u)}
+const share=(a,b)=>b>=MINALL?a/b:null;
+
+// Roman letters only: the transcripts are Urdu script, so say so and offer the Urdu word
+function roman(raw){
+ const t=raw.toLowerCase().trim(),hit=EX.filter(e=>e[2].split(' ').some(w=>t&&(t.includes(w)||w.startsWith(t))));
+ const chip=e=>`<button type="button" class="chip u" data-q="${e[0]}"><b dir="rtl">${e[0]}</b><small>${e[1]}</small></button>`;
+ $('#rom').innerHTML=`<p class="roman">Search requires Urdu script. Transcripts are in Urdu only, so "${esc(raw)}" in Roman script won't match anything. ${hit.length?'Did you mean one of these?':'Use an Urdu keyboard, or pick an example below.'}</p><div class="chips">${(hit.length?hit:EX).map(chip).join('')}</div>`;
+ $('#rom').classList.remove('hide');$('#res').classList.add('hide');
+ $$('#rom .chip').forEach(c=>c.onclick=()=>search(c.dataset.q));
+}
+
+async function search(raw,keep){
+ $('#rom').classList.add('hide');
+ const terms=raw.split(/[,،]/).map(s=>s.trim()).filter(Boolean).slice(0,3);if(!terms.length)return wall();
+ $('#q').value=terms.join('، ');
+ if(!terms.some(t=>AR.test(t))&&terms.some(t=>LAT.test(t)))return roman(raw);
+ const rs=await Promise.all(terms.filter(t=>AR.test(t)).map(t=>J('term?q='+encodeURIComponent(t))));
+ if(!rs.length)return roman(raw);
+ S.terms=rs.map(r=>r.q);
+ S.series=rs.map(r=>{const g=M.channels.map(()=>M.years.map(()=>0)),dy=M.years.map(()=>0);(r.pts||[]).forEach(p=>{const [c,y,n]=p.split('.').map(Number);g[c][y]=n});(r.r||[]).forEach(p=>{const [y,n]=p.split('.').map(Number);dy[y]=n});
+  const tot=M.years.map((_,i)=>g.reduce((a,row)=>a+row[i],0));return{q:r.q,grid:g,tot,dy,nd:r.d||0,line:YI.map(i=>share(tot[i],DALL[i])),none:!(r.pts||[]).length,toolong:r.toolong}});
+ if(!keep||!S.y){S.ch=keep?S.ch:'';S.y=peak(S.series[0].line)}
+ draw();clips();state();
+ $$('#presets .chip').forEach(c=>c.classList.toggle('on',c.dataset.q===S.terms.join('، ')||S.terms.length===1&&c.dataset.q===S.terms[0]));
+}
+function peak(line){let b=-1,bi=null;line.forEach((v,i)=>{if(v!=null&&v>b){b=v;bi=i}});return bi==null?null:M.years[YI[bi]]}
+function nice(v){const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+
+function draw(){
+ const s0=S.series[0],ci=S.ch?M.channels.indexOf(S.ch):-1,N=YI.length;$('#res').classList.remove('hide');
+ const big=M.channels.map((_,c)=>c).filter(c=>M.denom[c].reduce((a,b)=>a+b,0)>=MINBAR);
+ const cshare=(s,c)=>{const n=s.grid[c].reduce((a,b)=>a+b,0),d=M.denom[c].reduce((a,b)=>a+b,0);return d?n/d:0};
+ const N0=s0.tot.reduce((a,b)=>a+b,0),order=[...big].sort((a,b)=>cshare(s0,b)-cshare(s0,a)),py=peak(s0.line);
+ // one plain sentence first
+ if(s0.none)$('#say').innerHTML=s0.toolong?`${tag(s0)} is longer than two words. Searches support single words or two-word phrases.`:`${tag(s0)} appears in fewer than ${M.min} episodes, too few to chart. Try another spelling.`;
+ else $('#say').innerHTML=`${tag(s0)} appears in <b>${N0.toLocaleString()} of ${M.episodes.toLocaleString()} episodes</b> (${rate(N0/M.episodes)}), across <b>${s0.nd.toLocaleString()} of ${M.ndramas} dramas</b>.`+most(order,c=>cshare(s0,c))+(py?` Mentions peaked in <b>${py}</b>.`:'')+(S.series.length>1?' '+S.series.slice(1).map(s=>`${tag(s)} appears in <b>${s.tot.reduce((a,b)=>a+b,0).toLocaleString()} episodes</b> across ${s.nd.toLocaleString()} dramas.`).join(' '):'');
+ // lines to draw
+ let lines=[];
+ if(S.series.length>1)lines=S.series.map((s,k)=>({name:s.q,u:1,col:COL[k],pts:s.line,wd:k?1.8:2.4,raw:i=>[s.tot[i],DALL[i],s.dy[i]]}));
+ else{if(ci>=0)lines.push({name:M.names[ci],col:COL[0],pts:YI.map(i=>M.denom[ci][i]>=MINCH?s0.grid[ci][i]/M.denom[ci][i]:null),wd:2.4,raw:i=>[s0.grid[ci][i],M.denom[ci][i],null,MINCH]});
+  lines.push({name:'All channels',col:ci>=0?'rgba(43,42,39,.38)':COL[0],pts:s0.line,wd:ci>=0?1.6:2.4,raw:i=>[s0.tot[i],DALL[i],s0.dy[i]]})}
+ $('#legend').innerHTML=lines.length>1?lines.map(l=>`<span${l.u?' class="u"':''}><i style="background:${l.col}"></i>${esc(l.name)}</span>`).join(''):'';
+ const svg=$('#main'),W=svg.clientWidth||640,H=190,L=8,R=8,T=20,B=24;
+ const mx=Math.max(1e-6,...lines.flatMap(l=>l.pts).filter(v=>v!=null)),st=nice(mx/2.2),top=Math.max(mx*1.18,st*1.04),unit=top>=.02?100:1000,x=k=>L+(W-L-R)*(k+.5)/N,y=v=>T+(H-T-B)*(1-v/top);
+ let h='';
+ [0,1,2].forEach(k=>{const v=st*k;if(v>top)return;h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(43,42,39,${k?.09:.3})"/>`;if(k)h+=`<text x="${L+2}" y="${y(v)-4}">${rate(v,unit)} episodes</text>`});
+ YI.forEach((i,k)=>{h+=`<text x="${x(k)}" y="${H-6}" text-anchor="middle">${M.years[i]}</text>`});
+ if(S.y){const k=YI.indexOf(M.years.indexOf(+S.y));if(k>=0)h+=`<rect x="${x(k)-14}" y="${T-6}" width="28" height="${H-T-B+6}" rx="4" fill="rgba(224,169,60,.4)"/>`}
+ [...lines].reverse().forEach(l=>{let d='',pen=false;l.pts.forEach((v,k)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(k).toFixed(1)+' '+y(v).toFixed(1);pen=true});h+=`<path d="${d}" fill="none" stroke="${l.col}" stroke-width="${l.wd}" stroke-linejoin="round" stroke-linecap="round"/>`;l.pts.forEach((v,k)=>{if(v!=null)h+=`<circle cx="${x(k)}" cy="${y(v)}" r="${l.wd>2?3.2:2.4}" fill="${l.col}"/>`})});
+ const l0=lines[0],pk=peak(l0.pts);if(pk){const k=YI.indexOf(M.years.indexOf(pk)),px=x(k),pyy=y(l0.pts[k]);h+=`<circle cx="${px}" cy="${pyy}" r="5" fill="none" stroke="${l0.col}" stroke-width="1.5"/><text class="pk" x="${px>W*.75?px-9:px+9}" y="${Math.max(12,pyy-7)}" text-anchor="${px>W*.75?'end':'start'}">peak: ${pk}</text>`}
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;
+ const at=e=>{const r=svg.getBoundingClientRect();return Math.max(0,Math.min(N-1,Math.floor(((e.clientX-r.left)/r.width*W-L)/(W-L-R)*N)))};
+ svg.onmousemove=e=>{const k=at(e),i=YI[k];tip(M.years[i]+'\n'+lines.map(l=>{const [n,d,nd,mn]=l.raw(i);return `${l.name}: ${d<(mn||MINALL)?'too few episodes ('+d+')':n.toLocaleString()+' of '+d.toLocaleString()+' episodes'+(nd?', in '+nd+' dramas':'')}`}).join('\n')+'\nClick to see scenes from this year.',e.clientX,e.clientY)};
+ svg.onmouseleave=()=>{tt.style.display='none'};
+ svg.onclick=e=>{S.y=M.years[YI[at(e)]];draw();clips();state()};
+ // channels as bars
+ const bm=Math.max(1e-9,...order.map(c=>cshare(s0,c)));
+ $('#bars').innerHTML=order.map(c=>{const on=c===ci?' on':'',n=s0.grid[c].reduce((a,b)=>a+b,0),d=M.denom[c].reduce((a,b)=>a+b,0);return `<span class="nm${on}" data-c="${c}" title="${n.toLocaleString()} of ${d.toLocaleString()} episodes">${esc(M.names[c])}</span><span class="b${on}" data-c="${c}"><i style="width:${(100*cshare(s0,c)/bm).toFixed(1)}%"></i></span><span class="v${on}" data-c="${c}">${rate(cshare(s0,c),bm>=.01?100:1000)}</span>`}).join('');
+ const small=M.channels.map((_,c)=>c).filter(c=>!big.includes(c));
+ $('#bars-n').textContent=(small.length?small.map(c=>`${M.names[c]} (${M.denom[c].reduce((a,b)=>a+b,0)} episodes)`).join(', ')+(small.length===1?' has':' have')+' too few episodes to chart. ':'')+'PTV includes many re-uploaded older dramas.';
+ $$('#bars>*').forEach(el=>el.onclick=()=>{const c=M.channels[+el.dataset.c];S.ch=S.ch===c?'':c;draw();clips();state()});
+}
+
+// name the channel that says it most only when it stands clear of the next one (by 15% or more)
+function most(order,f){const a=f(order[0]),near=order.filter(c=>f(c)>=a/1.15);
+ if(near.length===1)return ` It appears most often on <b>${esc(M.names[order[0]])}</b> by episode share.`;
+ const nm=near.map(c=>M.names[c]),list=nm.length===2?nm.join(' and '):nm.slice(0,-1).join(', ')+', and '+nm[nm.length-1];
+ return ` No single channel stands out: <b>${esc(list)}</b> all mention it in roughly ${rate(a)} episodes.`}
+// mark the searched word, but only as a whole word
+function hl(txt,q){let html=esc(txt||'');if(!q)return html;const e=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return html.replace(new RegExp(`(^|[^${UC}])(${e})(?=$|[^${UC}])`,'g'),(m,a,b)=>a+'<mark>'+b+'</mark>')}
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const fdate=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return +dd+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+y};
+function card(v,q){
+ return `<button class="clip" data-id="${v.id}" data-s="${v.s||0}"><div class="im"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="">${v.s!=null&&q?`<span class="at">at ${mmss(v.s)}</span>`:''}</div><div class="src">${esc(cname(v.ch))} · Episode ${v.ep} · ${esc(fdate(v.d)||'no date')}</div><div class="ti">${esc(v.drama)}</div>${v.ur?`<div class="qt" lang="ur">${hl(v.ur,q)}</div>`:''}${v.nh>1?`<div class="nh">Found in ${v.nh} lines of this episode</div>`:''}</button>`;
+}
+const wire=()=>$$('#clips .clip').forEach(b=>b.onclick=()=>reader(b.dataset.id,+b.dataset.s));
+let clipSeq=0;
+async function clips(){
+ const q=S.terms[0];if(!q||!S.y||S.series[0].none){$('#cl-h').textContent='';$('#cl-n').textContent='';$('#clips').innerHTML='<p class="msg">No year to show.</p>';$('#cl-ch').classList.add('hide');return}
+ const seq=++clipSeq;$('#cl-h').innerHTML=`Scenes from <em>${S.y}</em> mentioning <em class="u">${esc(q)}</em>`;$('#cl-n').textContent='Searching…';
+ $('#cl-ch').classList.remove('hide');$('#cl-ch').innerHTML=`<button class="chip${S.ch?'':' on'}" data-c="">All channels</button>`+M.channels.map((c,i)=>M.denom[i][M.years.indexOf(+S.y)]?`<button class="chip${S.ch===c?' on':''}" data-c="${c}">${esc(M.names[i])}</button>`:'').join('');
+ $$('#cl-ch .chip').forEach(b=>b.onclick=()=>{S.ch=b.dataset.c;draw();clips();state()});
+ let r;try{r=await J(`scenes?q=${encodeURIComponent(q)}&y=${S.y}&ch=${S.ch}`)}catch(e){r={error:1}}
+ if(seq!==clipSeq)return;
+ if(r.error||!r.scenes){$('#cl-n').textContent='';$('#clips').innerHTML='<p class="msg">Search didn\'t respond. Try again in a moment.</p>';return}
+ $('#cl-n').textContent=r.episodes?`Found in ${r.episodes.toLocaleString()} episode${r.episodes===1?'':'s'} across ${r.dramas} drama${r.dramas===1?'':'s'} from ${S.y}. Showing ${r.scenes.length} random scenes (up to two per drama). Click one to jump straight to that moment alongside its transcript.`:'';
+ $('#clips').innerHTML=r.scenes.length?r.scenes.map(v=>card(v,q)).join(''):`<p class="msg">No matching episodes from ${S.ch?esc(cname(S.ch)):'any channel'} in ${S.y}.</p>`;wire();
+}
+function wall(){
+ S={terms:[],series:[],y:null,ch:''};$('#res').classList.add('hide');$('#rom').classList.add('hide');$('#cl-ch').classList.add('hide');state();
+ const pick=[...M.wall].sort(()=>Math.random()-.5).slice(0,12);
+ $('#cl-h').innerHTML='12 random episodes <button class="chip" id="shuf" style="margin-left:8px;vertical-align:2px">Shuffle</button>';$('#cl-n').textContent='One from each of 12 dramas. Click an episode to watch it alongside its transcript.';
+ $('#clips').innerHTML=pick.map(w=>card({id:w[0],ch:w[1],drama:w[2],ep:w[3],d:w[5]},'')).join('');$('#shuf').onclick=wall;wire();
+}
+
+// the episode beside its transcript
+function seek(s){const f=$('#rd-v iframe');if(f)f.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[s,true]}),'*'),f.contentWindow.postMessage(JSON.stringify({event:'command',func:'playVideo',args:[]}),'*');$$('.ln').forEach(l=>l.classList.toggle('now',+l.dataset.s===s))}
+// Latin words inside an Urdu line are set in Courier Prime; tags are left alone
+const lat=h=>h.replace(/(<[^>]+>)|([^<]+)/g,(m,t,x)=>t||x.replace(/([A-Za-z][A-Za-z0-9 .,'?!:-]*[A-Za-z0-9.?!]|[A-Za-z])/g,'<span class="lat" dir="ltr">$1</span>'));
+async function reader(id,s){
+ const q=S.terms[0]||'';$('#rd').classList.add('on');document.body.style.overflow='hidden';state(id,s);
+ $('#rd-v').innerHTML=`<iframe allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube-nocookie.com/embed/${id}?start=${s||0}&enablejsapi=1&rel=0"></iframe>`;
+ $('#rd-t').textContent='';$('#rd-s').textContent='';$('#rd-yt').textContent='';$('#rd-c').textContent='';$('#lines').innerHTML='<p class="msg" style="padding:14px">Loading transcript…</p>';$('#rd-y').href=`https://www.youtube.com/watch?v=${id}${s?'&t='+s+'s':''}`;
+ let v;try{v=await J('video?id='+id)}catch(e){v={error:1}}
+ if(v.error){$('#lines').innerHTML='<p class="msg" style="padding:14px">No transcript available for this episode.</p>';return}
+ $('#rd-t').textContent=`${v.drama}, episode ${v.ep}`;$('#rd-s').textContent=`${cname(v.ch)} · ${fdate(v.d)||'no date'}${v.dur?' · '+Math.round(v.dur/60)+' minutes':''}`;$('#rd-yt').textContent='YouTube title: '+(v.title||'');
+ $('#slug').textContent=`${v.drama} · Episode ${v.ep} · ${cname(v.ch)}`;
+ let hits=0;
+ $('#lines').innerHTML=v.lines.map(([t,u,th])=>{const b=hl(u,th?'':q),hit=q&&b.includes('<mark>');if(hit)hits++;return `<div class="ln${hit?' hit':''}${th?' th':''}" data-s="${t}"><span class="tm">${mmss(t)}</span><div><div class="ur" lang="ur">${lat(b)}</div>${th?'<div class="tag">theme song or music, not counted</div>':''}</div></div>`}).join('')||'<p class="msg" style="padding:14px">No transcript available for this episode.</p>';
+ $('#rd-c').innerHTML=q?`· ${hits} line${hits===1?'':'s'} with <span style="font-family:var(--ur)">${esc(q)}</span>`:`· ${v.lines.length.toLocaleString()} lines`;
+ $$('.ln').forEach(l=>l.onclick=()=>seek(+l.dataset.s));
+ const tgt=$$('.ln').filter(l=>+l.dataset.s<=(s||0)).pop()||$('.ln.hit');if(tgt){tgt.classList.add('now');tgt.scrollIntoView({block:'center'})}
+}
+function closeRd(){$('#rd').classList.remove('on');$('#rd-v').innerHTML='';document.body.style.overflow='';state()}
+
+(async()=>{
+ try{M=await J('meta')}catch(e){$('#clips').innerHTML='<p class="msg">Can\'t reach the search service right now.</p>';return}
+ DALL=M.years.map((_,i)=>M.denom.reduce((a,r)=>a+r[i],0));
+ YI=M.years.map((y,i)=>i).filter(i=>M.years[i]>0&&DALL[i]>=MINALL);
+ $('#sub').innerHTML=`Search Urdu dialogue across <b>${M.episodes.toLocaleString()} episodes</b> of <b>${M.ndramas} dramas</b> (about ${M.hours.toLocaleString()} hours from YouTube) to compare channels and jump straight to the scene. Separate up to three Urdu terms with commas to compare them.`;
+ $('#presets').insertAdjacentHTML('beforeend',EX.map(e=>`<button type="button" class="chip u" data-q="${e[0]}"><b dir="rtl">${e[0]}</b><small>${e[1]}</small></button>`).join(''));
+ $$('#presets .chip').forEach(c=>c.onclick=()=>search(c.dataset.q));
+ $('#f').onsubmit=e=>{e.preventDefault();search($('#q').value)};
+ $('#rd-x').onclick=closeRd;$('#rd').onclick=e=>{if(e.target.id==='rd')closeRd()};addEventListener('keydown',e=>{if(e.key==='Escape')closeRd()});
+ const Q=new URLSearchParams(location.search);
+ wall();if(Q.get('q')){S.y=Q.get('y');S.ch=Q.get('ch')||'';await search(Q.get('q'),!!Q.get('y'))}
+ if(Q.get('v'))reader(Q.get('v'),+Q.get('t')||0);
+ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.series.length)draw()},150)});
+})();
+</script>
+</body></html>

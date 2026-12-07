@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · Pakistani school textbooks</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Iosevka+Charon:ital,wght@0,400;0,500;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<!--
+  semicolon explore page: Pakistani school textbooks.
+  Search is an exact scan of the OCR text of every page, done by a small lookup service at api/textbooks/ .
+  Page scans are rendered from the held PDFs by the same service.
+  How it is built: explore-build/textbooks/README.md
+-->
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Franklin;src:url(fonts/franklin-800.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:InterTight;src:url(fonts/intertight-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:InterTight;src:url(fonts/intertight-600.woff2) format("woff2");font-weight:600}
+:root{--canvas:#E6DFCF;--card:#FFFDF8;--ink:#22211E;--irgb:34,33,30;--lal:#9E2B25;--marigold:#E3AC3B;--mrgb:227,172,59;
+--soft:rgba(34,33,30,.66);--faint:rgba(34,33,30,.48);--hair:rgba(34,33,30,.11);
+--mono:"Iosevka Charon","Iosevka Aile",sans-serif; /* the label font: switch it here */
+--t:Inter,"Helvetica Neue",Arial,sans-serif;--tt:InterTight,Inter,sans-serif;--ar:Archivo,Inter,sans-serif;--ur:"Noto Naskh Arabic","Geeza Pro",serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font:400 14px/1.5 var(--t);-webkit-font-smoothing:antialiased}
+.top{max-width:1180px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;justify-content:space-between}
+.wm{font:800 30px/1 Franklin;font-style:italic;letter-spacing:-.022em;color:var(--lal);position:relative;display:inline-block;padding:0 .12em;text-decoration:none}
+.wm:before{content:"";position:absolute;left:-.04em;right:-.06em;top:26%;bottom:4%;background:linear-gradient(90deg,rgba(var(--mrgb),0) 0%,rgba(var(--mrgb),.92) 3%,rgba(var(--mrgb),.82) 55%,rgba(var(--mrgb),.95) 88%,rgba(var(--mrgb),0) 100%);transform:rotate(-.7deg)}
+.wm b{position:relative;font-weight:inherit}.wm i{font-style:normal}
+.top .tr{font:500 12px var(--mono);color:var(--faint)}.top .tr a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 28px 80px;display:grid;gap:16px}
+.c{background:var(--card);border:0;border-radius:3px;box-shadow:none;padding:20px 24px}
+.search-card{background:#F4DEAC}.search-card h1{color:#22211E}#res{background:#FFFDF8}#cl{background:#EFE1CC}
+h1{font:700 26px/1.1 var(--ar);font-stretch:88%;letter-spacing:-.015em;margin:0 0 4px;color:var(--lal)}
+.sub{font:500 14.5px/1.45 var(--tt);color:var(--soft);margin:0 0 14px}.sub b{color:var(--ink);font-weight:600}
+form{display:flex;gap:8px}
+#q{flex:1;font:500 18px var(--tt);padding:11px 14px;border:0;border-radius:2px;background:#FFFDF8;color:var(--ink);min-width:0}
+#q:focus{outline:2px solid #22211E}
+.btn{font:700 13.5px/1 var(--mono);border:0;background:#22211E;color:#FFFDF8;padding:0 18px;border-radius:2px;cursor:pointer}.btn:hover{background:#7E211C;color:#FDF8EF}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}.chips span{font:500 12px var(--mono);color:var(--faint);margin-right:2px}
+.chip{font:500 12.5px/1 var(--mono);border:0;background:rgba(34,33,30,.10);border-radius:2px;padding:6px 10px;cursor:pointer;color:#22211E}
+.chip:hover,.chip.on{background:#22211E;color:#F4DEAC}.chip.u{font-family:var(--ur);font-size:14px;line-height:1.3;padding:4px 10px}
+.chips .gap{width:14px}
+h2{font:650 16px/1.25 var(--ar);margin:0 0 2px}h2 em,.say em{font-style:normal;color:var(--lal)}em.u{font-family:var(--ur)}
+.note{font:400 12px/1.4 var(--mono);color:var(--faint);margin:0 0 10px}
+.say{font:500 19px/1.4 var(--tt);margin:0 0 16px;max-width:66ch}.say b{font-weight:600}
+.two{display:grid;grid-template-columns:1.55fr 1fr;gap:34px;align-items:start}
+/* grade by decade grid */
+.heat{display:grid;grid-template-columns:118px repeat(9,1fr);gap:3px;font-size:12px;align-items:center;user-select:none}
+.heat .h{color:var(--faint);text-align:center;font:400 11px var(--mono);line-height:1.15;padding-bottom:3px}
+.heat .r{color:var(--soft);white-space:nowrap;font-size:12px}
+.heat i{height:22px;border-radius:2px;display:block;cursor:pointer;background:#F1ECE1}
+.heat i.e{background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(var(--irgb),.13) 4px 5px);cursor:default}
+.heat i.e.k{cursor:pointer}
+.heat i:not(.e):hover{outline:2px solid rgba(var(--irgb),.5)}.heat i.on{outline:2.5px solid var(--marigold)!important;outline-offset:1px}
+.key{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font:400 12px var(--mono);color:var(--soft);margin-top:10px}
+.key i{display:inline-block;width:16px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:5px}
+.key .ramp{width:90px;background:linear-gradient(90deg,#F1ECE1,rgba(158,43,37,1))}
+.bars{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:3px;align-items:center;font-size:13px}
+.bars>*{cursor:pointer}.bars .nm{font-weight:500;white-space:nowrap}.bars .v{font:500 12px var(--mono);font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+.bars .b{height:14px;background:rgba(var(--irgb),.07);border-radius:1px;overflow:hidden}.bars .b i{display:block;height:100%;background:rgba(158,43,37,.45);border-radius:1px}
+.bars .on.nm{font-weight:700;color:var(--lal)}.bars .on.b i{background:var(--lal)}.bars .on.v{color:var(--lal);font-weight:700}
+.more{font:500 12px var(--mono);color:var(--soft);background:none;border:0;padding:6px 0 0;cursor:pointer;text-decoration:underline}
+.clipbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.clips{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 16px;align-items:start}
+.clip{color:inherit;display:block;min-width:0;cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit}
+.clip .im{position:relative;aspect-ratio:3/4;border-radius:2px;overflow:hidden;background:#e7e4dc;border:0}
+.clip .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.clip .im .txt{position:absolute;inset:0;padding:14px 12px;background:#FBF8F0;font:400 11px/1.5 'Courier Prime',Courier,monospace;color:var(--soft);overflow:hidden;white-space:pre-line}
+.clip .im .txt .u{display:block;font:400 14px/1.9 var(--ur);direction:rtl;text-align:right;color:var(--soft)}.clip .im .txt b{display:block;font:700 10.5px var(--mono);color:var(--faint);margin-bottom:8px;letter-spacing:.02em}
+.clip .at{position:absolute;right:6px;bottom:6px;background:rgba(20,20,20,.85);color:#fff;font:700 11px var(--mono);padding:3px 6px;border-radius:2px}
+.clip:hover .im,.clip:focus-visible .im{outline:3px solid var(--marigold)}
+.clip .src{font:400 12px/1.4 var(--mono);color:var(--faint);margin-top:7px}
+.clip .ti{font:600 13.5px/1.3 var(--tt);margin:1px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.clip .qt{font-size:12.5px;line-height:1.45;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.u,.qt.u{font-family:var(--ur)}.qt.u{direction:rtl;text-align:right;font-size:14px;line-height:1.8}
+mark{background:rgba(var(--mrgb),.5);color:var(--ink);padding:0 1px;border-radius:2px}
+.msg{color:var(--soft);font:500 14px var(--tt);padding:8px 0}
+.foot{font-size:12px;color:var(--faint);max-width:90ch}.foot a{color:inherit}
+#tt{position:fixed;z-index:90;background:#1F1D1B;color:#F4EFE6;font:12.5px/1.45 var(--t);padding:7px 10px;border-radius:3px;display:none;pointer-events:none;white-space:pre-line;max-width:320px}
+.hide{display:none!important}
+/* one page: the scan beside its OCR text */
+#rd{position:fixed;inset:0;z-index:80;background:rgba(30,28,24,.55);display:none;padding:28px}
+#rd.on{display:flex;align-items:center;justify-content:center}
+.rdc{background:#FFFDF8;border-radius:3px;width:min(1240px,100%);height:min(860px,100%);display:grid;grid-template-columns:1.1fr 1fr;overflow:hidden;position:relative}
+.rdl{display:flex;flex-direction:column;min-width:0;min-height:0;background:#3a3833;border-right:1px solid var(--hair)}
+#scan{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:14px}
+#scan img{max-width:100%;display:block;border-radius:2px;box-shadow:0 1px 6px rgba(0,0,0,.35);cursor:zoom-in;background:#ddd}
+#scan.z img{max-width:none;width:200%;cursor:zoom-out}
+#scan .none{color:#e8e4da;font:500 15px var(--tt);margin:auto;text-align:center;padding:40px;line-height:1.6}
+#scan .none small{display:block;color:rgba(232,228,218,.65);font-size:12.5px;margin-top:6px}
+.rdf{padding:9px 16px;font:400 12px var(--mono);color:rgba(255,255,255,.7);display:flex;gap:12px;align-items:center;border-top:1px solid rgba(255,255,255,.12)}
+.rdf a{color:#fff}
+.rdr{display:flex;flex-direction:column;min-height:0;min-width:0}
+.rdh{padding:14px 20px 10px;border-bottom:1px solid var(--hair);display:flex;gap:8px;align-items:flex-start}
+.rdh .meta{flex:1;min-width:0}.rdh .src{font:400 12px var(--mono);color:var(--faint)}.rdh h3{font:650 16px/1.3 var(--ar);margin:2px 0 0}
+.nav{display:flex;gap:6px;align-items:center;padding:8px 20px;border-bottom:1px solid var(--hair);font:500 12px var(--mono);color:var(--soft)}.nav .sp{flex:1}
+.nav .chip:disabled{opacity:.35;cursor:default;background:rgba(34,33,30,.10);color:var(--ink)}
+.x{border:0;background:none;font:500 22px/1 var(--t);cursor:pointer;color:var(--soft);padding:0 4px}
+#page{overflow:auto;flex:1;background:#FBF8F0;padding:16px 22px 26px}
+#page .ln{font:400 14px/1.6 'Courier Prime',Courier,monospace;white-space:pre-wrap;padding:1px 6px;border-radius:2px;min-height:.8em}
+#page .ln.u{font:400 16px/2 var(--ur)}
+#page .ln.hit{background:rgba(var(--mrgb),.16)}
+@media (max-width:900px){.clips{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.rdc{grid-template-columns:1fr;grid-template-rows:45% 55%}#rd{padding:8px}.heat{grid-template-columns:96px repeat(9,1fr)}}
+</style><meta name="robots" content="noindex,nofollow">
+</head><body>
+<header class="top"><a class="wm" href="index.html"><b>semicolon<i>;</i></b></a><span class="tr">Explore / Pakistani school textbooks · <a href="sheet.html?d=textbooks">about this data</a></span></header><script src="site.js"></script>
+<div class="wrap">
+  <section class="c search-card">
+    <h1 id="h1">Search Pakistani school textbooks</h1>
+    <p class="sub" id="sub">Search textbook OCR text in English or Urdu.</p>
+    <form id="f"><input id="q" autocomplete="off" spellcheck="false" placeholder="Gandhi"><button class="btn">Search</button></form>
+    <div class="chips" id="presets"><span>Try</span></div>
+    <div class="chips" id="scope"><span>Search in</span><button type="button" class="chip on" data-sc="pk">Pakistani textbooks</button><button type="button" class="chip" data-sc="cmp">Comparison: India &amp; Bangladesh</button></div>
+  </section>
+
+  <section class="c hide" id="res">
+    <p class="say" id="say"></p>
+    <div class="two" id="two">
+      <div><h2 id="g-h">By grade and decade</h2><p class="note">Each square is a grade in a given decade; darker squares show a higher share of matching pages. Click a square to view its pages.</p>
+        <div class="heat" id="heat"></div>
+        <div class="key"><span><i class="ramp"></i><span id="k-max"></span></span><span><i style="background:#F1ECE1;border:1px solid var(--hair)"></i>no matches</span><span><i style="background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(43,42,39,.2) 4px 5px)"></i>too few pages to show</span></div></div>
+      <div><h2>By subject</h2><p class="note">Share of pages mentioning the term in each subject. Click a subject to filter.</p><div class="bars" id="bars"></div><button class="more" id="more"></button></div>
+    </div>
+  </section>
+
+  <section class="c" id="cl">
+    <h2 id="cl-h"></h2><p class="note" id="cl-n"></p>
+    <div class="clipbar hide" id="cl-f"></div>
+    <div class="clips" id="clips"></div>
+  </section>
+
+  <p class="foot" id="foot">Counts are by page: each page counts once no matter how many times the term appears. Shading reflects the share of pages in each grade and decade, keeping well-covered decades comparable to sparse ones. Cells with fewer than 300 pages or three books are hatched out. Publication year, grade, and subject come from the library catalogue and can contain errors; combined grades 9 and 10 books are catalogued under grade 9, making that row unusually large. Text comes from unchecked machine OCR, so some mentions are missed. Page scans are available for the 3,419 books with PDFs on file. <a href="sheet.html?d=textbooks">See the data sheet for known gaps.</a></p>
+</div>
+<div id="rd"><div class="rdc">
+  <div class="rdl"><div id="scan"></div><div class="rdf" id="rd-f"></div></div>
+  <div class="rdr">
+    <div class="rdh"><div class="meta"><div class="src" id="rd-s"></div><h3 id="rd-t"></h3></div><button class="x" id="rd-x" aria-label="Close">×</button></div>
+    <div class="nav"><button class="chip" id="pv">Previous page</button><button class="chip" id="nx">Next page</button><span class="sp"></span><span id="rd-c"></span></div>
+    <div id="page"></div>
+  </div>
+</div></div>
+<div id="tt"></div>
+<script>
+const API='https://api.semicolon.pk/textbooks/',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],tt=$('#tt');
+const AR=/[؀-ۿ]/;
+const PRESETS=[['gandhi','Gandhi'],['1971','1971'],['جہاد','جہاد'],['computer','computer'],['mother','mother'],['quaid e azam, quaid i azam, قائد اعظم','Quaid-e-Azam, Quaid-i-Azam, قائد اعظم'],['hindu','Hindu'],['ہندو','ہندو'],['kashmir','Kashmir'],['dinosaur','dinosaur']];
+const MINP=300,MINB=3,MINSUBJ=2000;   // a square needs this many pages and books; a subject needs this many pages to get a bar
+let M=null,S={q:'',sc:'pk',g:null,d:null,s:'',all:false,T:null},SEED=Math.random().toString(36).slice(2,8);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const J=u=>fetch(API+u).then(r=>r.json());
+const N=n=>Number(n).toLocaleString('en-US');
+function tip(t,x,y){tt.textContent=t;tt.style.display='block';tt.style.left=Math.max(8,Math.min(x+14,innerWidth-tt.offsetWidth-8))+'px';tt.style.top=(y+16)+'px'}
+function untip(){tt.style.display='none'}
+// "3 in 1,000 pages": easier to read than a percentage
+function rate(x,per){if(x==null)return '';per=per||(x>=.01?100:1000);const v=x*per;return (v>=10?Math.round(v):v>=1?v.toFixed(1).replace(/\.0$/,''):v>=.1?v.toFixed(1):v>0?'under 0.1':'0')+' in '+N(per)}
+const gname=g=>g===-1?'No grade':g===0?'Before grade 1':'Grade '+g;
+const gshort=g=>g===-1?'no grade':g===0?'before grade 1':'grade '+g;
+const dname=d=>d===-1?'No year':d===1950?'Before 1960':d+'s';
+const dphrase=d=>d===-1?'with no year':d===1950?'from before 1960':'of the '+d+'s';
+const qtag=()=>S.T.q.map(t=>`<em class="${AR.test(t)?'u':''}">${esc(t)}</em>`).join(' or ');
+
+// a regex that finds the words in raw OCR text: Arabic letter forms, digits and diacritics as the search folds them
+const LET='a-zA-Z0-9ؠ-يٮ-ۓەۮ-ۿऀ-ॿঀ-৿';
+const FOLD={'ی':'یيى','ک':'کك','ہ':'ہهةۀ'};'0123456789'.split('').forEach((d,i)=>FOLD[d]=d+String.fromCharCode(0x660+i)+String.fromCharCode(0x6F0+i));
+function rx(terms){
+ const one=t=>t.split(' ').map(w=>[...w].map(ch=>{const f=FOLD[ch];const c=f?'['+f+']':ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return c}).join('[ً-ْٰـ​-‏]*')).join(`[^${LET}]+`);
+ return new RegExp(`(?<![${LET}])(?:${terms.map(one).join('|')})(?![${LET}])`,'giu');
+}
+function hl(txt,re){const s=esc(txt||'');if(!re)return s;re.lastIndex=0;return s.replace(re,m=>'<mark>'+m+'</mark>')}
+
+function state(p){const u=new URL(location);['q','sc','g','d','s','p'].forEach(k=>u.searchParams.delete(k));
+ if(S.q)u.searchParams.set('q',S.q);if(S.sc!=='pk')u.searchParams.set('sc',S.sc);if(S.g!=null)u.searchParams.set('g',S.g);if(S.d!=null)u.searchParams.set('d',S.d);if(S.s)u.searchParams.set('s',S.s);if(p!=null)u.searchParams.set('p',p);history.replaceState(null,'',u)}
+
+// counts: [s,g,d,pages,books] rows from grouping sets; null means "all"
+function cells(rows,s){const o={};rows.forEach(([rs,g,d,n,b])=>{if(g==null||d==null)return;if(s?rs===s:rs==null)o[g+'|'+d]=[n,b]});return o}
+function subj(rows){const o={};rows.forEach(([rs,g,d,n,b])=>{if(rs!=null&&g==null&&d==null)o[rs]=[n,b]});return o}
+function total(rows){const r=rows.find(([rs,g,d])=>rs==null&&g==null&&d==null);return r?[r[3],r[4]]:[0,0]}
+
+async function search(raw,keep){
+ raw=(raw||'').trim();if(!raw)return wall();
+ $('#q').value=raw;S.q=raw;
+ let T;try{T=await J(`term?q=${encodeURIComponent(raw)}&sc=${S.sc}`)}catch(e){T={error:1}}
+ if(T.error){$('#res').classList.remove('hide');$('#two').classList.add('hide');$('#say').textContent=T.error==='empty'?'Enter at least one letter or digit (phrases can be up to five words).':'Search didn\'t respond. Try again in a moment.';$('#clips').innerHTML='';$('#cl-h').textContent='';$('#cl-n').textContent='';return}
+ S.T=T;if(!keep){S.g=null;S.d=null;S.s='';const b=S.sc==='pk'?(best()||best(null,1)):null;if(b){S.g=b.g;S.d=b.d}}
+ draw();pages();state();
+ $$('#presets .chip').forEach(c=>c.classList.toggle('on',c.dataset.q===raw.toLowerCase()));
+}
+// the square with the largest share, among squares big enough to say
+function best(s,any){
+ const den=cells(M.den[S.sc],s??S.s),hit=cells(S.T.cells,s??S.s);let b=null;
+ for(const k in hit){const [n]=hit[k],[dn,db]=den[k]||[0,0];if(!any&&(k.startsWith('-1|')||k.endsWith('|-1')))continue;if(dn<MINP||db<MINB||n<3||hit[k][1]<2)continue;const r=n/dn;if(!b||r>b.r){const [g,d]=k.split('|').map(Number);b={g,d,r,n,dn}}}
+ return b;
+}
+
+function draw(){
+ const sc=S.sc,T=S.T,[tn,tb]=total(T.cells),[dn]=total(M.den[sc]);
+ $('#res').classList.remove('hide');
+ const inS=S.s?` in <b>${esc(S.s)}</b> books`:'';
+ if(!tn){$('#say').innerHTML=`No matches for ${qtag()} in ${sc==='pk'?'these textbooks':'the comparison textbooks'}. Check the spelling, or try searching in English or Urdu.`;$('#two').classList.add('hide');return}
+ if(sc==='cmp'){
+  $('#two').classList.add('hide');
+  $('#say').innerHTML=`${qtag()} appears in <b>${N(tb)} of ${N(M.books.cmp)} comparison textbooks</b> (${N(tn)} matching sections). This set includes 396 Indian NCERT files and 15 Bangladeshi NCTB books without publication years or uniform page breaks, so we show matching excerpts rather than a chart.`;return}
+ $('#two').classList.remove('hide');
+ const b=best(),sb=subj(T.cells),sd=subj(M.den[sc]);
+ let say=`${qtag()} appears on <b>${N(tn)} pages</b> across <b>${N(tb)} books</b> (${rate(tn/dn)} pages overall).`;
+ if(S.s){const [n,bk]=sb[S.s]||[0,0],[d]=sd[S.s]||[1];say+=` In ${esc(S.s)}, it appears on ${N(n)} pages (${rate(n/d)}).`}
+ const bb=best();if(bb)say+=` The highest share${inS} is in <b>${gname(bb.g)}</b> books ${dphrase(bb.d)} (${rate(bb.r)} pages).`;
+ else say+=` No dated grade and decade${inS} has enough matching pages to compare.`;
+ $('#say').innerHTML=say;
+ $('#g-h').innerHTML=`${qtag()} by grade and decade`+(S.s?` in ${esc(S.s)} books`:'');
+ // the grid
+ const den=cells(M.den[sc],S.s),hit=cells(T.cells,S.s);
+ let mx=0;for(const k in hit){const [dn2,db2]=den[k]||[0,0];if(dn2>=MINP&&db2>=MINB)mx=Math.max(mx,hit[k][0]/dn2)}
+ const rows=M.grades.filter(g=>g!==-1).concat([-1]);
+ let h='<span></span>'+M.decades.map(d=>`<span class="h">${dname(d)}</span>`).join('');
+ rows.forEach(g=>{h+=`<span class="r">${gname(g)}</span>`;M.decades.forEach(d=>{const k=g+'|'+d,[dn2,db2]=den[k]||[0,0],[n]=hit[k]||[0,0];
+  const small=dn2<MINP||db2<MINB,on=S.g===g&&S.d===d?' on':'';
+  if(small)h+=`<i class="e${n?' k':''}${on}" data-g="${g}" data-d="${d}"></i>`;
+  else{const a=n&&mx?(.07+.93*n/dn2/mx):0;h+=`<i class="${on}" data-g="${g}" data-d="${d}" style="${a?`background:rgba(158,43,37,${a.toFixed(3)})`:''}"></i>`}})});
+ $('#heat').innerHTML=h;
+ $('#k-max').textContent=mx?`darkest: ${rate(mx)} pages`:'';
+ $$('#heat i').forEach(el=>{const g=+el.dataset.g,d=+el.dataset.d,k=g+'|'+d,[dn2,db2]=den[k]||[0,0],[n,nb]=hit[k]||[0,0];
+  el.onmousemove=e=>tip(`${gname(g)}, ${dname(d)}${S.s?', '+S.s:''}\n`+(dn2<MINP||db2<MINB?`Not enough pages to measure: ${N(dn2)} pages in ${N(db2)} book${db2===1?'':'s'}.`+(n?`\n${N(n)} matching. Click to view.`:''):`${N(n)} of ${N(dn2)} pages match (${rate(n/dn2)})\nacross ${N(nb)} of ${N(db2)} books`),e.clientX,e.clientY);
+  el.onmouseleave=untip;
+  el.onclick=()=>{if(!n)return;if(S.g===g&&S.d===d){S.g=null;S.d=null}else{S.g=g;S.d=d}draw();pages();state()}});
+ // subjects as bars
+ const list=Object.keys(sd).filter(s=>sd[s][0]>=MINSUBJ&&s!=='Not recorded'&&s!=='Other'&&(sb[s]||S.s===s)).map(s=>({s,r:(sb[s]?sb[s][0]:0)/sd[s][0],n:sb[s]?sb[s][0]:0,d:sd[s][0]})).sort((a,b)=>b.r-a.r);
+ const shown=S.all?list:list.slice(0,10);if(S.s&&!shown.find(x=>x.s===S.s)){const x=list.find(x=>x.s===S.s);if(x)shown.push(x)}
+ const bm=Math.max(1e-9,...list.map(x=>x.r)),per=bm>=.01?100:1000;
+ $('#bars').innerHTML=shown.map(x=>{const on=x.s===S.s?' on':'';return `<span class="nm${on}" data-s="${esc(x.s)}">${esc(x.s)}</span><span class="b${on}" data-s="${esc(x.s)}"><i style="width:${(100*x.r/bm).toFixed(1)}%"></i></span><span class="v${on}" data-s="${esc(x.s)}">${rate(x.r,per)}</span>`}).join('');
+ $('#more').textContent=S.all?'Show top 10 only':`Show all ${list.length} matching subjects`;$('#more').classList.toggle('hide',list.length<=10);
+ $$('#bars>*').forEach(el=>{const x=list.find(y=>y.s===el.dataset.s);el.onmousemove=e=>tip(`${x.s}\n${N(x.n)} of ${N(x.d)} pages match (${rate(x.r)})`,e.clientX,e.clientY);el.onmouseleave=untip;
+  el.onclick=()=>{S.s=S.s===x.s?'':x.s;const b=best();if(S.g!=null){const den2=cells(M.den[sc],S.s),hit2=cells(T.cells,S.s);if(!(hit2[S.g+'|'+S.d]||[0])[0]){S.g=b?b.g:null;S.d=b?b.d:null}}draw();pages();state()}});
+}
+
+function card(p,re){
+ const ur=AR.test(p.line||''),y=p.year?p.year:'no year',g=p.grade>=0?gshort(p.grade):'no grade';
+ const im=p.scan?`<img loading="lazy" src="${API}scan?id=${p.id}&w=300" alt="">`:`<div class="txt"><b>No scan available</b><span class="${AR.test(p.line||'')?'u':''}" dir="auto">${esc((p.line||'').slice(0,240))}</span></div>`;
+ return `<button class="clip" data-id="${p.id}"><div class="im">${im}<span class="at">${p.pg?'page '+p.pg:'whole file'}</span></div><div class="src">${esc(p.board)} · ${y} · ${g}</div><div class="ti${AR.test(p.title)?' u':''}">${esc(p.title)}</div>${p.line?`<div class="qt${ur?' u':''}">${hl(p.line,re)}</div>`:''}</button>`;
+}
+const wire=()=>$$('#clips .clip').forEach(b=>b.onclick=()=>reader(+b.dataset.id));
+let pgSeq=0;
+async function pages(){
+ const seq=++pgSeq,T=S.T,re=rx(T.q);
+ const where=[S.g!=null?(S.g===-1?'books with no grade':gshort(S.g)):'',S.d!=null?(S.d===-1?'no year':dname(S.d)):'',S.s?esc(S.s):''].filter(Boolean);
+ $('#cl-h').innerHTML=`Matching pages ${where.length?'in <em>'+where.join(', ')+'</em> ':''}for ${qtag()}`;$('#cl-n').textContent='Searching…';
+ const f=$('#cl-f');f.classList.toggle('hide',!(S.g!=null||S.s));f.innerHTML=(S.g!=null?`<button class="chip" data-x="cell">All grades and decades</button>`:'')+(S.s?`<button class="chip" data-x="s">All subjects</button>`:'');
+ $$('#cl-f .chip').forEach(b=>b.onclick=()=>{if(b.dataset.x==='cell'){S.g=null;S.d=null}else S.s='';if(S.sc==='pk')draw();pages();state()});
+ let qs=`pages?q=${encodeURIComponent(S.q)}&sc=${S.sc}&seed=${SEED}`;if(S.g!=null)qs+=`&g=${S.g}&d=${S.d}`;if(S.s)qs+=`&s=${encodeURIComponent(S.s)}`;
+ let r;try{r=await J(qs)}catch(e){r={error:1}}
+ if(seq!==pgSeq)return;
+ if(r.error){$('#cl-n').textContent='';$('#clips').innerHTML='<p class="msg">Search didn\'t respond. Try again in a moment.</p>';return}
+ $('#cl-n').textContent=r.total?`${N(r.total)} matching page${r.total===1?'':'s'} across ${N(r.books)} book${r.books===1?'':'s'}${r.pages.length<r.total?` (showing a random sample of ${r.pages.length} across different books)`:''}. Click a page to view the OCR text next to the scan.`:'';
+ $('#clips').innerHTML=r.pages.length?r.pages.map(p=>card(p,re)).join(''):'<p class="msg">No matching pages in this selection.</p>';wire();
+}
+async function wall(){
+ S={q:'',sc:S.sc,g:null,d:null,s:'',all:false,T:null};$('#res').classList.add('hide');$('#cl-f').classList.add('hide');$('#q').value='';state();
+ $$('#presets .chip').forEach(c=>c.classList.remove('on'));
+ $('#cl-h').innerHTML='12 random pages <button class="chip" id="shuf" style="margin-left:8px;vertical-align:2px">Shuffle</button>';$('#cl-n').textContent='Click a page to view the OCR text next to the scan.';$('#shuf').onclick=wall;
+ let r;try{r=await J('random')}catch(e){r={pages:[]}}
+ $('#clips').innerHTML=(r.pages||[]).map(p=>card(p,null)).join('');wire();
+}
+
+// one page: the scan beside its OCR text
+let RD=null;
+async function reader(id){
+ const re=S.T?rx(S.T.q):null;$('#rd').classList.add('on');document.body.style.overflow='hidden';state(id);
+ $('#page').innerHTML='<p class="msg">Loading page…</p>';$('#scan').innerHTML='';$('#rd-t').textContent='';$('#rd-s').textContent='';$('#rd-c').textContent='';$('#rd-f').innerHTML='';
+ let p;try{p=await J('page?id='+id)}catch(e){p={error:1}}
+ if(p.error){$('#page').innerHTML='<p class="msg">Couldn\'t load this page.</p>';return}
+ RD=p;
+ $('#rd-s').textContent=[p.board,p.year||'no year',p.grade>=0?gshort(p.grade):'no grade',p.subj_raw||p.subj].filter(Boolean).join(' · ');
+ $('#rd-t').textContent=p.title;$('#rd-t').classList.toggle('u',AR.test(p.title));
+ $('#scan').classList.remove('z');
+ $('#scan').innerHTML=p.scan?`<img src="${API}scan?id=${p.id}" alt="Scanned textbook page">`:`<div class="none">No scan available for this book<small>${p.pg?'':'This file has no page breaks, so the text below is the whole file.'}</small></div>`;
+ const im=$('#scan img');if(im)im.onclick=()=>$('#scan').classList.toggle('z');
+ $('#rd-f').innerHTML=(p.pg?`PDF page ${p.pg} of ${N(p.pages)} (may differ from printed page numbers).`:'Whole file')+(p.url?` · <a href="${esc(p.url)}" target="_blank" rel="noopener">Catalogue page</a>`:'');
+ let hits=0;
+ $('#page').innerHTML=p.text.split('\n').map(l=>{const h=hl(l,re),hit=h.includes('<mark>');if(hit)hits+=(h.match(/<mark>/g)||[]).length;return `<div class="ln${AR.test(l)?' u':''}${hit?' hit':''}" dir="auto">${h||' '}</div>`}).join('')||'<p class="msg">No OCR text on this page.</p>';
+ $('#rd-c').textContent=re?`${hits} match${hits===1?'':'es'} for ${S.T.q.join(' or ')}`:'';
+ $('#pv').disabled=p.prev==null;$('#nx').disabled=p.next==null;
+ const first=$('#page .hit');$('#page').scrollTop=0;if(first)first.scrollIntoView({block:'center'});
+}
+function closeRd(){$('#rd').classList.remove('on');$('#scan').innerHTML='';document.body.style.overflow='';state()}
+
+function setScope(sc){S.sc=sc;$$('#scope .chip').forEach(c=>c.classList.toggle('on',c.dataset.sc===sc));
+ $('#h1').textContent=sc==='pk'?'Search Pakistani school textbooks':'Search comparison textbooks (India & Bangladesh)';}
+
+(async()=>{
+ try{M=await J('meta')}catch(e){$('#clips').innerHTML='<p class="msg">Can\'t reach the search service right now.</p>';return}
+ const [pn]=total(M.den.pk);
+ $('#sub').innerHTML=`Search OCR text across <b>${N(pn)} pages</b> from <b>${N(M.books.pk)} Pakistani school textbooks</b> (1836 to 2025) by grade, subject, and decade. Separate alternate spellings with commas to count them together.`;
+ $('#presets').insertAdjacentHTML('beforeend',PRESETS.map(([q,l])=>`<button type="button" class="chip${AR.test(l)&&!/[a-z]/i.test(l)?' u':''}" data-q="${esc(q)}">${esc(l)}</button>`).join(''));
+ $$('#presets .chip').forEach(c=>c.onclick=()=>search(c.dataset.q));
+ $$('#scope .chip').forEach(c=>c.onclick=()=>{if(c.dataset.sc===S.sc)return;setScope(c.dataset.sc);if(S.q)search(S.q);});
+ $('#more').onclick=()=>{S.all=!S.all;draw()};
+ $('#f').onsubmit=e=>{e.preventDefault();search($('#q').value)};
+ $('#rd-x').onclick=closeRd;$('#rd').onclick=e=>{if(e.target.id==='rd')closeRd()};
+ $('#pv').onclick=()=>RD&&RD.prev!=null&&reader(RD.prev);$('#nx').onclick=()=>RD&&RD.next!=null&&reader(RD.next);
+ addEventListener('keydown',e=>{if(!$('#rd').classList.contains('on'))return;if(e.key==='Escape')closeRd();if(e.key==='ArrowLeft'&&RD&&RD.prev!=null)reader(RD.prev);if(e.key==='ArrowRight'&&RD&&RD.next!=null)reader(RD.next)});
+ const Q=new URLSearchParams(location.search);
+ setScope(Q.get('sc')==='cmp'?'cmp':'pk');
+ if(Q.get('q')){const keep=Q.get('g')!=null||Q.get('s');if(keep){S.g=Q.get('g')!=null?+Q.get('g'):null;S.d=Q.get('d')!=null?+Q.get('d'):null;S.s=Q.get('s')||''}await search(Q.get('q'),keep)}else wall();
+ if(Q.get('p'))reader(+Q.get('p'));
+})();
+</script>
+</body></html>

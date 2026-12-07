@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><base href="home-samples/"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>semicolon data</title><link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="common.css">
+<style>
+@font-face{font-family:InterTight;src:url(../fonts/intertight-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:InterTight;src:url(../fonts/intertight-600.woff2) format("woff2");font-weight:600}
+:root{--ar:Archivo,Inter,sans-serif;--tt:InterTight,Inter,sans-serif;--line:#2B2A27;--paper:#FBFAF6;--plank:#2B2A27}
+.wrap{max-width:1340px;padding-top:22px}
+.top{margin-bottom:26px}
+.bento{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr));
+ grid-template-areas:
+ "news news news news news news news school school school school school"
+ "news news news news news news news drama drama drama drama drama"
+ "record record record record record record record record record record record record"
+ "library library library library library library library library library library library library"
+ "online online online online store store store store store store store store"}
+.t{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:24px 26px 28px;display:flex;flex-direction:column;min-width:0}
+.t h2{margin:0 0 22px;font:700 34px/1.04 var(--ar);font-stretch:88%;letter-spacing:-.015em;color:var(--lal);max-width:18ch}
+.news{grid-area:news}.school{grid-area:school}.drama{grid-area:drama}.online{grid-area:online}.store{grid-area:store}.record{grid-area:record}.library{grid-area:library}
+.blk{min-width:0;border-top:1px solid var(--hair);padding-top:20px;margin-top:24px}
+.t h2+.blk,.cols>.blk,.side>.blk:first-child{border-top:0;padding-top:0;margin-top:0}
+.hd{display:block;text-decoration:none;color:inherit;margin-bottom:18px}
+.nm{display:block;font:700 23px/1.1 var(--ar);font-stretch:92%;letter-spacing:-.012em;color:var(--ink)}
+.nm svg{display:inline-block;margin-left:7px;width:13px;height:13px;stroke:var(--lal);stroke-width:1.9;fill:none;transition:transform .15s}
+.hd:hover .nm svg{transform:translateX(3px)}
+.ct{display:block;margin-top:5px;font:500 14.5px/1.3 var(--tt);color:var(--soft)}
+.ct b{font-weight:600;color:var(--ink)}
+.lb{font:500 11.5px/1.35 var(--tt);color:var(--faint)}
+.lb b{font-weight:600;color:var(--ink)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--lal);outline-offset:3px;border-radius:4px}
+.cols{display:grid;gap:30px;grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+.cols>.blk+.blk{border-left:1px solid var(--hair);padding-left:30px;margin-left:-1px}
+
+/* ---- one television, still ---- */
+.tvrow{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center}
+.tvrow .hd{margin-bottom:14px}
+.tv{display:block;position:relative;aspect-ratio:880/876;text-decoration:none;transition:transform .2s}
+.tv>img.set{display:block;width:100%;height:auto}
+.tv .glass{position:absolute;left:8.2%;top:8.6%;width:83.4%;height:63%;overflow:hidden;border-radius:4.5%/6%;background:#1d1d1b;z-index:3;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
+.tv .glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tv .glass:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 30% 20%,rgba(255,255,255,.16),rgba(255,255,255,0) 45%),radial-gradient(140% 120% at 50% 50%,rgba(0,0,0,0) 60%,rgba(0,0,0,.35))}
+.tv:hover{transform:translateY(-3px)}
+.icons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.icons .lg{display:flex;gap:6px;flex-wrap:wrap}
+.icons img{width:24px;height:24px;border-radius:5px;object-fit:contain;background:#fff;border:1px solid var(--hair);display:block;filter:grayscale(.25);opacity:.9}
+
+/* ---- the article is the picture ---- */
+.art{display:block;text-decoration:none}
+.win{display:block;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 8px 22px rgba(43,42,39,.10);transition:transform .2s}
+.win .bar{display:flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-bottom:1px solid var(--hair);background:var(--paper)}
+.win .bar i{width:7px;height:7px;border-radius:50%;background:rgba(43,42,39,.22)}
+.win .bar img{width:14px;height:14px;border-radius:3px;margin-left:6px}
+.win .shot{display:block;aspect-ratio:400/370;overflow:hidden;position:relative}
+.win .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.win .shot img.ex{inset:auto;width:140%;height:auto;max-width:none;left:-40%;top:-60.8%}
+.art:hover .win{transform:translateY(-3px)}
+.art .lb{display:block;margin-top:10px}
+.art+.icons{margin-top:16px}
+
+/* ---- front pages: a small fan, tap one to bring it forward ---- */
+.fan{position:relative;height:250px;margin:8px auto 0;max-width:320px}
+.fp{position:absolute;bottom:4px;left:50%;width:124px;aspect-ratio:420/700;margin-left:-62px;padding:0;border:1px solid rgba(43,42,39,.5);background:#fff;overflow:hidden;cursor:pointer;
+ transform-origin:50% 100%;transform:translateX(var(--x)) rotate(var(--r));transition:transform .3s;box-shadow:0 3px 10px rgba(43,42,39,.12)}
+.fp img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.fp:hover{transform:translateX(var(--x)) rotate(var(--r)) translateY(-6px)}
+.fp.on{transform:translateX(var(--x)) rotate(0deg) translateY(-10px);box-shadow:0 10px 24px rgba(43,42,39,.22)}
+.fcap{display:block;margin-top:12px;text-align:center;text-decoration:none;min-height:32px}
+
+/* ---- books: real covers standing ---- */
+.shelf{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:22px;align-items:end}
+.books{display:flex;align-items:flex-end;padding:0 10px 0 2px}
+.book{display:block;position:relative;flex:none;width:var(--w,86px);margin-right:-12px;text-decoration:none;transition:transform .2s}
+.book .cv{display:block;position:relative;aspect-ratio:var(--a,5/7);border-radius:2px 4px 4px 2px;box-shadow:0 8px 16px rgba(43,42,39,.18),0 1px 2px rgba(43,42,39,.2)}
+.book .cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.book .cv:before{content:"";position:absolute;left:0;top:0;bottom:0;width:9px;z-index:2;border-radius:2px 0 0 2px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.18) 55%,rgba(0,0,0,.1))}
+.book .cv:after{content:"";position:absolute;right:-5px;top:3px;bottom:2px;width:5px;border-radius:0 2px 2px 0;background:repeating-linear-gradient(to right,#f4efe3 0 1px,#d8d0bf 1px 2px);box-shadow:1px 0 0 rgba(43,42,39,.25)}
+.book .yr{display:block;margin-top:9px;padding-left:2px}
+.book:hover{transform:translateY(-8px);z-index:9}
+.leaf{display:flex;flex-direction:column;text-decoration:none;min-width:0}
+.leaf .pg{display:block;aspect-ratio:3/4;border:1.5px solid var(--line);border-radius:3px;overflow:hidden;background:#fff;position:relative}
+.leaf .pg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.leaf .lb{margin-top:9px}
+/* Urdu books: open to a real page, the page block showing beneath */
+.opened{display:flex;gap:14px;align-items:flex-end}
+.ob{display:block;flex:1 1 0;min-width:0;max-width:110px;text-decoration:none;transition:transform .2s}
+.ob .pg{display:block;position:relative;aspect-ratio:560/793;background:#fff;border:1px solid rgba(43,42,39,.4);border-radius:1px 3px 3px 1px;
+ box-shadow:2px 2px 0 #efe9dc,3px 3px 0 rgba(43,42,39,.28),5px 5px 0 #efe9dc,6px 6px 0 rgba(43,42,39,.22),0 10px 18px rgba(43,42,39,.14)}
+.ob .pg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.ob .lb{display:block;margin-top:12px}
+.ob:hover{transform:translateY(-6px)}
+
+/* ---- online ---- */
+.plats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pf{display:flex;flex-direction:column;min-width:0}
+.pf .row{display:flex;align-items:center;gap:10px;margin-bottom:14px;text-decoration:none}
+.mark{display:block;flex:none}
+.pf .row b{display:block;font:700 22px/1 var(--ar);font-stretch:92%;color:var(--ink)}
+.pf .row i{display:block;font:500 12px/1.2 var(--tt);font-style:normal;color:var(--soft);margin-top:3px}
+.acc{display:grid;grid-template-columns:34px minmax(0,1fr);gap:9px;align-items:center;text-decoration:none;padding:6px 0}
+.acc .av{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid var(--hair);display:block;background:#fff}
+.acc .av.in{display:flex;align-items:center;justify-content:center;font:600 14px/1 var(--tt);color:var(--soft);background:var(--paper)}
+.acc b{display:block;font:600 12.5px/1.25 var(--tt);color:var(--ink)}
+.acc i{display:block;font:500 11px/1.25 var(--tt);font-style:normal;color:var(--faint)}
+.acc:hover b{color:var(--lal)}
+.vids{margin-top:8px;padding-top:9px;border-top:1px solid var(--hair)}
+
+/* ---- dramas: one still episode, its subtitle line on the picture ---- */
+.drow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:center}
+.ep{display:block;text-decoration:none}
+.ep .scr{display:block;border-radius:8px;overflow:hidden;background:#141412}
+.ep .pic{display:block;position:relative;aspect-ratio:16/9;overflow:hidden}
+.ep .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.34)}
+.ep .sub{display:block;padding:8px 12px 10px;text-align:center;font:500 15px/1.6 var(--tt);color:#fff}
+.ep:hover .scr{box-shadow:0 8px 20px rgba(43,42,39,.18)}
+.drow .lb{display:block}
+.drow .lb+.lb{margin-top:10px}
+
+/* ---- parliament: the page, the quote beside it ---- */
+.rec{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:30px}
+.rec>.blk{border-top:0;padding-top:0;margin-top:0}
+.rec>.blk+.blk{border-left:1px solid var(--hair);padding-left:30px;margin-left:-1px}
+.house{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start}
+.floor{display:block;position:relative;aspect-ratio:3/4;border:1.5px solid var(--line);border-radius:2px;background:#fff;overflow:hidden;box-shadow:0 8px 18px rgba(43,42,39,.14);transition:transform .2s}
+.floor:hover{transform:translateY(-3px)}
+.floor img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:none}
+.floor img.on{display:block}
+.ptitle{display:block;text-decoration:none;margin-top:10px;min-height:32px}
+.aside{display:flex;flex-direction:column;min-width:0}
+.mini{display:block;width:150px;margin-bottom:14px}
+.quote{display:block;text-decoration:none;border-left:2px solid var(--lal);padding-left:16px}
+.quote p{margin:0;font:500 17px/1.5 var(--tt);color:var(--ink)}
+.quote p[dir=rtl]{font-size:18px;line-height:1.75}
+.quote .who{display:block;margin-top:10px;font:600 12.5px/1.35 var(--tt);color:var(--ink)}
+.quote .who span{font-weight:500;color:var(--faint)}
+.yrs{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
+.yrs button,.dates button{font:600 12.5px/1 var(--tt);color:var(--soft);background:none;border:1.5px solid var(--hair);border-radius:999px;padding:7px 12px;cursor:pointer}
+.yrs button:hover,.dates button:hover{border-color:rgba(43,42,39,.4);color:var(--ink)}
+.yrs button.on,.dates button.on{color:#fff;background:var(--line);border-color:var(--line)}
+
+/* ---- ballot box and law reports (round two, A3, unchanged) ---- */
+.bal{position:relative;display:block;height:210px;text-decoration:none}
+.bal .box{position:absolute;left:50%;bottom:0;width:190px;margin-left:-95px;z-index:5}
+.bal .fm{position:absolute;bottom:72px;left:50%;width:74px;aspect-ratio:600/816;margin-left:-37px;border:1.5px solid var(--line);background:#fff;overflow:hidden;transform-origin:50% 100%;transition:transform .25s}
+.bal .fm img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.bal:hover .fm{transform:rotate(var(--r)) translateY(-8px) !important}
+.split{display:flex;gap:16px;margin-top:10px}
+.plank{height:7px;background:var(--plank);border-radius:2px}
+.lawv{display:flex;align-items:flex-end;gap:16px}
+.lv{display:flex;align-items:flex-end;gap:2px}
+.lv i{display:block;width:15px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#5b3d2b,#7d5539 40%,#5b3d2b);box-shadow:inset 0 0 0 1px rgba(43,42,39,.6);position:relative}
+.lv i:before{content:"";position:absolute;left:2px;right:2px;top:8px;height:5px;border-top:1px solid #d9b36c;border-bottom:1px solid #d9b36c}
+.cite{display:block;margin-top:14px;text-decoration:none;border:1.5px solid var(--line);border-radius:4px;padding:10px 12px;background:#fff}
+.cite b{display:block;font:600 12px/1.3 var(--tt);color:var(--ink);margin-bottom:4px}
+.cite span{display:block;font:400 12px/1.45 Georgia,serif;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---- Pakhtoon: three issues laid on the table ---- */
+.issues{position:relative;aspect-ratio:1/1.14;margin-top:4px}
+.iss{position:absolute;padding:0;border:0;background:none;cursor:pointer;transition:transform .3s;transform:rotate(var(--r));text-align:left}
+.iss .pg{display:block;border:1px solid rgba(43,42,39,.45);background:#fff;overflow:hidden;box-shadow:0 6px 16px rgba(43,42,39,.16)}
+.iss img{display:block;width:100%;height:auto}
+.iss:hover{transform:rotate(var(--r)) translateY(-5px)}
+.iss.on{transform:rotate(0) translateY(-4px)}
+.iss.on .pg{box-shadow:0 12px 26px rgba(43,42,39,.24)}
+.i0{left:0;top:2%;width:66%;--r:-3deg}
+.i1{right:0;top:18%;width:62%;--r:3deg}
+.i2{left:22%;top:30%;width:46%;--r:-1deg}
+.dates{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+
+/* round five ------------------------------------------------------------- */
+.pair{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important}
+.pair .fan{max-width:100%;height:220px}
+.pair .fp{width:100px;margin-left:-50px}
+.win .shot.wide{aspect-ratio:16/10}
+.win .shot.wide img{object-fit:cover;object-position:50% 0}
+.emb{display:block;width:74px;height:82px;margin-bottom:16px;background-repeat:no-repeat;background-size:507px auto;background-position:-202px -73px;mix-blend-mode:multiply}
+.emb.empty{border:1.5px dashed var(--hair);background:none}
+/* bound law reports on a shelf */
+.lawshelf{position:relative;padding:0 4px}
+.vols{display:flex;align-items:flex-end;gap:2px;padding:0 6px;position:relative;z-index:1}
+.vols .gap{width:14px}
+.vol{position:relative;display:flex;flex-direction:column;align-items:center;width:27px;height:var(--h,132px);border-radius:3px 3px 1px 1px;
+ background:linear-gradient(90deg,#2a0f0c 0%,#5a1f19 12%,#7a2d24 34%,#8a3a2f 48%,#6e281f 72%,#3a1410 92%,#24100d 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),1px 0 0 rgba(0,0,0,.4),0 -1px 0 rgba(0,0,0,.25)}
+.vol:before,.vol:after{content:"";position:absolute;left:2px;right:2px;height:6px;border-top:1.5px solid #c9a35a;border-bottom:1.5px solid #c9a35a;opacity:.9}
+.vol:before{top:8px}.vol:after{bottom:12px}
+.vol .lab{margin-top:22px;width:21px;padding:3px 0;background:linear-gradient(#141210,#2a2622);border:1px solid #b8924c;font:700 6.5px/1 var(--tt);letter-spacing:.02em;color:#e2c27a;text-align:center}
+.vol .vy{margin-top:8px;font:600 7.5px/1 var(--tt);color:#e2c27a;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.06em}
+.ledge{height:12px;margin-top:0;border-radius:2px;background:linear-gradient(#a07a52 0,#8a6440 4px,#5e4129 5px,#4a3220 100%);box-shadow:0 8px 12px -6px rgba(43,42,39,.35)}
+.lawshelf:before{content:"";position:absolute;left:10px;right:10px;bottom:10px;height:10px;background:radial-gradient(60% 100% at 50% 100%,rgba(0,0,0,.25),rgba(0,0,0,0));z-index:0}
+/* online, now a strip */
+.onl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:30px;align-items:start}
+.onl .hd{margin-bottom:0}
+/* libraries: four of each in one row */
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.it{display:block;text-decoration:none;min-width:0;transition:transform .2s}
+.it:hover{transform:translateY(-6px)}
+.it .lb{display:block;margin-top:10px}
+.mag .pg{display:block;aspect-ratio:3/4.1;background:#fff;border:1px solid rgba(43,42,39,.4);overflow:hidden;box-shadow:1px 1px 0 #ece6d8,2px 2px 0 rgba(43,42,39,.2),0 8px 16px rgba(43,42,39,.14)}
+.mag .pg img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.four .ob{max-width:none}
+.four.stand .book{width:auto;margin:0}
+.four.stand .book .cv{aspect-ratio:340/516}
+@media(max-width:1100px){
+ .bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"news news" "school drama" "record record" "library library" "online online" "store store"}
+ .rec{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .rec>.blk:first-child{grid-column:1/-1}
+ .rec>.blk:nth-child(2){border-left:0;padding-left:0;margin-left:0;border-top:1px solid var(--hair);padding-top:20px}
+ .rec>.blk:nth-child(3){border-top:1px solid var(--hair);padding-top:20px}
+}
+@media(max-width:720px){
+ .bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"news" "school" "drama" "record" "library" "online" "store"}
+ .t{padding:20px 18px 24px}.t h2{font-size:28px}
+ .nm{font-size:20px}
+ .tvrow{grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start}
+ .cols,.rec{grid-template-columns:minmax(0,1fr);gap:0}
+ .cols>.blk+.blk,.rec>.blk+.blk,.rec>.blk:nth-child(2){border-left:0;padding-left:0;margin-left:0;border-top:1px solid var(--hair);padding-top:20px;margin-top:24px}
+ .house{grid-template-columns:minmax(0,1fr);gap:18px}
+ .floor{max-width:220px}
+ .shelf{grid-template-columns:minmax(0,1fr)}
+ .books{padding-left:0}
+ .book{width:calc((100% - 10px) / 4.3)}
+ .leaf{max-width:180px}
+ .plats{grid-template-columns:minmax(0,1fr);gap:16px}
+ .issues{max-width:340px}
+ .drow{grid-template-columns:minmax(0,1fr);gap:12px}
+ .onl{grid-template-columns:minmax(0,1fr);gap:16px}
+ .four{gap:10px}
+ .pair{grid-template-columns:minmax(0,1fr)!important}
+}
+
+/* ---- timeline, from the timeline page ---- */
+#tl{position:relative}
+#tl svg{display:block;width:100%;overflow:visible;font-family:Inter,sans-serif}
+.lay{transition:opacity .15s;cursor:pointer}#tl.focus .lay{opacity:.16}#tl.focus .lay.on{opacity:1}
+#tl.focus .lab{opacity:.25}#tl.focus .lab.on{opacity:1}
+.ev text{transition:fill .12s}.ev.on .yt{fill:#9E2B25}.ev.on .nt{fill:#2B2A27}.ev.on path{stroke:#9E2B25}.ev.on circle.d{r:4}
+#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid rgba(43,42,39,.28);box-shadow:0 6px 20px rgba(43,42,39,.12);border-radius:12px;padding:10px 13px 10px;font-size:12.5px;line-height:1.5;display:none;z-index:3;width:max-content;max-width:min(370px,100%)}
+#tip.pin{pointer-events:auto}
+#tip .ty{font:700 18px/1.1 Archivo,Inter,sans-serif;display:block;margin-bottom:2px}
+#tip em{font-style:normal;color:var(--lal);font-weight:600;display:block;margin-bottom:5px}
+#tip .r{display:flex;gap:8px;align-items:center;white-space:nowrap}#tip .r i{width:20px;height:20px;border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center}#tip .r i svg{width:14px;height:14px}#tip .r span{flex:1;color:var(--soft)}#tip .r u{text-decoration:none;font-weight:600;font-variant-numeric:tabular-nums}
+#tip .none{color:var(--faint)}
+#tip .one{display:flex;gap:11px;align-items:center;margin-top:4px}
+#tip .th{width:58px;height:66px;object-fit:cover;object-position:top;border-radius:7px;border:1px solid var(--hair);flex:none;display:block}
+#tip .cite{display:flex;align-items:center;justify-content:center;text-align:center;background:#F6F1E7;font:700 11px/1.25 Archivo,Inter,sans-serif;color:#8A5A3C}
+#tip .one strong{display:flex;align-items:center;gap:6px;font:700 15px/1.2 Archivo,Inter,sans-serif;margin-bottom:2px}#tip .one strong svg{width:17px;height:17px;flex:none}#tip .one span{display:block;color:var(--soft)}
+#tip .yn{margin-top:8px;padding-top:7px;border-top:1px solid var(--hair);color:var(--soft)}#tip .yn u{text-decoration:none;color:var(--ink);font-weight:600}
+#tip .go{display:inline-block;margin-top:8px;font-weight:600;color:var(--lal)}
+svg.g{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+#leg{display:none;list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--hair);font-size:13px;columns:2;column-gap:14px}
+#leg li{break-inside:avoid;display:flex;gap:7px;align-items:center;margin:0 0 7px}#leg i{width:22px;height:22px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center}#leg i svg{width:15px;height:15px}
+#leg a{text-decoration:none}
+#evl{display:none;list-style:none;margin:10px 0 0;padding:12px 0 0;border-top:1px solid var(--hair);columns:2;column-gap:18px;font-size:13px}
+#evl li{break-inside:avoid;margin:0 0 6px;display:flex;gap:7px}#evl i{font-style:normal;flex:none;width:18px;height:18px;border-radius:50%;background:#9E2B25;color:#fff;font:600 10.5px/18px Inter;text-align:center}
+#evl b{font-weight:600;margin-right:4px}
+@media(max-width:699px){#leg,#evl{display:block}}
+</style>
+<link rel="stylesheet" href="home-ds.css">
+<style>
+/* design system: Deep Chalk + Crisp Sharp */
+.t{border:0;border-radius:3px;box-shadow:none}
+.news,.record{background:#FFFDF8}
+.school{background:#F3DAA1}.school h2{color:#22211E}.school .nm svg{stroke:#22211E}
+.drama{background:#1F1D1B;--ink:#F4EFE6;--soft:rgba(244,239,230,.76);--faint:rgba(244,239,230,.56);--hair:rgba(244,239,230,.15)}
+.drama h2{color:#EBC05C}.drama .nm svg{stroke:#EBC05C}
+.online{background:#E2EAE1}.online h2{color:#234433}.online .nm svg{stroke:#234433}
+.library{background:#EFE1CC}.library h2{color:#78271D}
+.icons img{border-radius:2px}
+.win{border:1px solid rgba(34,33,30,.14);border-radius:2px;box-shadow:0 6px 18px -8px rgba(34,33,30,.14)}
+.win .bar img{border-radius:2px}
+.fp{border-color:rgba(34,33,30,.45)}
+.book .cv{border-radius:2px 3px 3px 2px}
+.leaf .pg{border:1px solid rgba(34,33,30,.18);border-radius:2px}
+.ob .pg{border-radius:1px 2px 2px 1px}
+.ep .scr{border-radius:2px}.ep:hover .scr{box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.floor{border:1px solid rgba(34,33,30,.16);border-radius:2px;box-shadow:0 6px 16px -8px rgba(34,33,30,.18)}
+.yrs button,.dates button{color:#22211E;background:rgba(34,33,30,.09);border:0;border-radius:2px}
+.yrs button:hover,.dates button:hover{background:rgba(34,33,30,.16)}
+.yrs button.on,.dates button.on{color:#F4DEAC;background:#22211E}
+.bal .fm{border:1px solid rgba(34,33,30,.22)}
+.cite{border:0;border-radius:2px;background:#F3EFE6}
+.emb.empty{border-width:1px}
+.vol{border-radius:2px 2px 1px 1px}
+/* the home: a door to the data store, and the timeline as the last tile */
+.top{align-items:center}
+.ds{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--tt);text-decoration:none;color:#F4DEAC;background:#22211E;border-radius:2px;padding:11px 16px}
+.ds svg{width:12px;height:12px;stroke:#F4DEAC;stroke-width:1.9;fill:none;transition:transform .15s}
+.ds:hover svg{transform:translateX(3px)}
+.time{margin-top:16px}
+/* online is one third wide: the name on top, one platform per row, its accounts beside each other */
+.online .onl{grid-template-columns:minmax(0,1fr);gap:18px}
+.online .plats{grid-template-columns:minmax(0,1fr);gap:0}
+.online .pf{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:center;padding:10px 0;border-top:1px solid var(--hair)}
+.online .pf .row{margin:0}
+.online .pf .row b{font-size:19px}
+.online .acc b{overflow-wrap:anywhere}
+@media(min-width:1101px) and (max-width:1380px){.online .pf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.online .pf .row{grid-column:1/-1;margin-bottom:4px}}
+/* the data pipeline card: four steps in a row */
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;text-decoration:none;flex:1;margin-top:6px}
+.ps{position:relative;display:flex;flex-direction:column;background:#F3EFE6;border-radius:2px;padding:14px 14px 16px;min-height:132px;transition:transform .2s}
+.ps+.ps:before{content:"→";position:absolute;left:-21px;top:50%;margin-top:-10px;font:500 15px/20px var(--tt);color:var(--faint)}
+.ps i{display:block;width:20px;height:20px;border-radius:2px;background:#22211E;color:#F4DEAC;font:600 12px/20px var(--tt);font-style:normal;text-align:center;margin-bottom:10px}
+.ps b{display:block;font:700 22px/1.12 var(--ar);font-stretch:92%;color:var(--ink)}
+.ps em{display:block;font:500 14px/1.35 var(--tt);font-style:normal;color:var(--soft);margin-top:3px}
+.ps u{display:block;text-decoration:none;margin-top:auto;padding-top:14px;font:500 14.5px/1.3 var(--tt);color:var(--soft)}
+.ps u b{display:inline;font:600 14.5px/1.3 var(--tt);color:var(--ink)}
+.ps.none u{color:var(--faint)}
+.pipe:hover .ps{transform:translateY(-3px)}
+@media(max-width:720px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ps+.ps:before{display:none}.ps{min-height:0}}
+.time h2{max-width:none}
+#tip{background:#FFFDF8;border:1px solid rgba(34,33,30,.16);border-radius:2px;box-shadow:0 10px 24px -14px rgba(34,33,30,.4)}
+#tip .r i,#leg i{border-radius:2px}
+#tip .th{border-radius:2px}
+#tip .cite{background:#F3EFE6;margin:0;padding:0;border:0}
+#evl i{border-radius:2px}
+</style><meta name="robots" content="noindex,nofollow">
+</head><body>
+<div class="wrap">
+ <div class="top"><span class="wm"><b>semicolon<i>;</i></b></span></div>
+ <script src="../site.js"></script>
+ <div class="bento" id="b"></div>
+ <section class="t time"><h2>Years covered</h2><div id="tl"><div id="tip"></div></div><ol id="evl"></ol><ul id="leg"></ul></section>
+</div>
+<script src="common.js"></script><script src="store-data.js"></script>
+<script>
+/* Round four. The international TV sheet is off the home; four sheets are added.
+   Every lookup into a sheet is guarded: a missing picture, fact, or sample drops that
+   piece, never the page. */
+(function(){const i=SHEETS.findIndex(r=>r.id=='tv-intl');if(i>=0)SHEETS.splice(i,1)})();
+[['akhbar-front-pages','Daily newspaper front pages','news'],['tv-dramas','Pakistani TV dramas','drama'],
+ ['urdu-books','Urdu books','library'],['chughtai-library','Chughtai Public Library','library']]
+ .forEach(([id,short,q])=>{if(!SHEETS.some(r=>r.id==id))SHEETS.push({id,short,q})});
+// Placeholder questions: only the news and school lines are the founder's.
+const QQ={news:'News',school:'Education',drama:'Entertainment',
+ record:'Public record',online:'Social media',store:'The pipeline',library:'Libraries and archives'};
+
+const ARROW='<svg viewBox="0 0 12 12"><path d="M1 6h9M6.5 2.5 10 6l-3.5 3.5"/></svg>';
+const by={};SHEETS.forEach(r=>by[r.id]=r);
+const link=id=>'../sheet.html?d='+id;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const S_=id=>(by[id]&&by[id].S)||null;
+const has=id=>!!S_(id);
+const rawFacts=id=>{const S=S_(id);return S&&Array.isArray(S.facts)?S.facts.filter(f=>typeof f=='string'):[]};
+const facts=id=>rawFacts(id).map(strip);
+function find(id,re){for(const f of facts(id)){const m=f.match(re);if(m&&m[1]!=null)return m}return null}
+const g1=(id,re)=>{const m=find(id,re);return m?m[1]:''};
+function lead(id){const f=rawFacts(id)[0]||'';const m=(f.match(/<b>(.*?)<\/b>/)||[])[1]||'';const p=strip(m).match(/^([\d.,]+(?:K| million)?)\s+(.*)$/);return p?{n:p[1],u:p[2]}:{n:strip(m),u:''}}
+function list(id,key){const S=S_(id);const s=S&&S.samples;if(!s)return [];const a=key?s[key]:(Array.isArray(s)?s:s.items);return Array.isArray(a)?a.filter(x=>x&&typeof x=='object'):[]}
+const items=id=>list(id);
+const pics=(id,key)=>list(id,key).filter(x=>typeof x.picture=='string'&&x.picture);
+// pick: the first item matching any test in order, else the first item, else null
+const pick=(arr,...tests)=>{for(const t of tests){const x=arr.find(t);if(x)return x}return arr[0]||null};
+const note=(x,i)=>String((x&&x.note)||'').split(' · ')[i||0]||'';
+const yearOf=s=>(String(s||'').match(/\d{4}/)||[''])[0];
+const span=id=>g1(id,/Spans (\d{4} to \d{4}|[A-Z][a-z]+ \d{4} to [A-Z][a-z]+ \d{4}|\d+ [A-Z][a-z]+ to \d+ [A-Z][a-z]+ \d{4})/);
+function nameHTML(id){const w=String(by[id].short).split(' ');const last=w.pop();return `${esc(w.join(' '))} <span style="white-space:nowrap">${esc(last)}${ARROW}</span>`}
+function head(id,extra){const l=lead(id);return `<a class="hd" href="${link(id)}"><span class="nm">${nameHTML(id)}</span>${l.n?`<span class="ct"><b>${esc(l.n)}</b> ${esc(l.u)}${extra?', '+esc(extra):''}</span>`:''}</a>`}
+const series=id=>{const c=S_(id)&&S_(id).coverage;return c&&Array.isArray(c.series)?c.series.filter(s=>s&&Array.isArray(s.counts)).map(s=>({name:s.name,icon:s.icon,total:s.counts.reduce((a,b)=>a+(b||0),0)})):[]};
+const rows=id=>{const t=S_(id)&&S_(id).table;return t&&Array.isArray(t.rows)?t.rows.filter(Array.isArray):[]};
+const fmtD=s=>{const d=new Date(s);return isNaN(d)?esc(s):`${d.getDate()} ${d.toLocaleString('en',{month:'short'})} ${d.getFullYear()}`};
+const rtl=s=>/[؀-ۿ]/.test(String(s||''));
+// build one piece; if anything in it throws, leave that piece out
+function safe(name,fn){try{return fn()||''}catch(e){console.warn('left out:',name,e);return ''}}
+const on=(sel,fn)=>{try{fn([...document.querySelectorAll(sel)])}catch(e){console.warn('wiring:',sel,e)}};
+
+window.__questions=(()=>{
+ /* NEWS -------------------------------------------------------------------- */
+ const LOGO={'Dunya News':'dunya','Express News':'express','HUM News':'hum','Samaa TV':'samaa','PTV News':'ptv','Geo News':'geo','ARY News':'ary','Aaj News':'aaj','BOL News':'bol','24 News HD':'24'};
+ const tvBlk=has('tv-pk')?safe('tv',()=>{
+  const th=pick(pics('tv-pk'));
+  const chn=series('tv-pk').map(s=>s.name).filter(n=>LOGO[n]);
+  const set=th?`<a class="tv" href="${link('tv-pk')}" aria-label="Pakistani TV news"><img class="set" src="obj/tv-still.webp" alt="${esc(th.source)}" title="${esc(th.source)}"></a>`:'';
+  const row=chn.length?`<div class="icons"><span class="lb"><b>${chn.length}</b> channels</span><span class="lg">${chn.map(n=>`<img src="obj/channels/${LOGO[n]}.png" alt="${esc(n)}" title="${esc(n)}">`).join('')}</span></div>`:'';
+  return `<div class="blk"><div class="tvrow">${set}<div>${head('tv-pk',span('tv-pk'))}${row}</div></div></div>`}):'';
+
+ const artBlk=has('newspaper-articles')?safe('articles',()=>{
+  // a wide window onto a saved page, cropped from the top so the outlet's masthead shows
+  const all=pics('newspaper-articles').map(x=>({...x,full:x.popout||x.picture}));
+  const a=pick(all,x=>/jang\.jpg$/.test(x.full),x=>/dawn\.jpg$/.test(x.full),x=>!/404/.test(x.full));
+  const outs=series('newspaper-articles').filter(s=>s.icon);
+  const win=a?`<a class="art" href="${link('newspaper-articles')}"><span class="win"><span class="bar"><i></i><i></i><i></i>${a.icon?`<img src="../${esc(a.icon)}" alt="">`:''}</span>
+   <span class="shot wide"><img src="../${esc(a.full)}" alt="${esc(a.title)}"></span></span>
+   <span class="lb"><b>${esc(a.source)}</b>, ${esc(note(a))}</span></a>`:'';
+  const row=outs.length?`<div class="icons"><span class="lb"><b>${outs.length}</b> news websites</span><span class="lg">${outs.map(o=>`<img src="../${esc(o.icon)}" alt="${esc(o.name)}" title="${esc(o.name)}">`).join('')}</span></div>`:'';
+  return `<div class="blk">${head('newspaper-articles',span('newspaper-articles'))}${win}${row}</div>`}):'';
+ let fps=[];
+ const fpBlk=has('akhbar-front-pages')?safe('front pages',()=>{
+  fps=pics('akhbar-front-pages').filter(x=>!/again/.test(x.note||'')).slice(0,4);if(!fps.length)return '';
+  const n=fps.length;
+  const off=j=>n==1?0:(j-(n-1)/2)*44,rot=j=>n==1?0:(j-(n-1)/2)*6;
+  const order=fps.map((_,i)=>i);if(n>1){order[0]=1;order[1]=0}
+  const fan=`<div class="fan">${order.map((i,j)=>`<button type="button" class="fp" data-i="${i}" style="--x:${off(j)}px;--r:${rot(j)}deg;z-index:${j+1}" aria-label="${esc(fps[i].source)}"><img src="../${esc(fps[i].picture)}" alt=""></button>`).join('')}</div><a class="fcap lb" id="fcap" href="${link('akhbar-front-pages')}"></a>`;
+  return `<div class="blk">${head('akhbar-front-pages',g1('akhbar-front-pages',/from (\d+) Pakistani daily newspapers/)?g1('akhbar-front-pages',/from (\d+) Pakistani daily newspapers/)+' daily newspapers':'')}${fan}</div>`}):'';
+ const pair=[artBlk,fpBlk].filter(Boolean);
+ const news=tvBlk+(pair.length?`<div class="blk" style="padding-top:22px"><div class="cols pair" style="--n:${pair.length}">${pair.join('')}</div></div>`:'');
+
+ /* SCHOOL: the real covers, as books, and one real page ---------------------- */
+ const school=has('textbooks')?safe('school',()=>{
+  const COVERS=[['1956_class_12_57',446],['1975_class_9th_298',486],['1980_class_8th_17',484],['2019_class_12_19',524]];
+  const books=COVERS.map(([f,w],i)=>{const m=f.match(/^(\d{4})_class_(\d+)/)||['','',''];return `<a class="book" href="${link('textbooks')}" style="z-index:${i+1};--a:${w}/700;--w:${Math.round(w/700*128)}px" title="${m[1]}, class ${m[2]}"><span class="cv"><img src="obj/books/${f}_cover.jpg" alt="Textbook cover, ${m[1]}, class ${m[2]}"></span><span class="yr lb"><b>${m[1]}</b><br>class ${m[2]}</span></a>`}).join('');
+  const pages=[...pics('textbooks'),...pics('textbooks','previous')].filter(x=>!/\/covers\//.test(x.picture));
+  const pg=pick(pages,x=>/wood/.test(x.picture));
+  const leaf=pg?`<a class="leaf" href="${link('textbooks')}"><span class="pg"><img src="../${esc(pg.picture)}" style="object-position:${esc(pg.focus||'50% 20%')}" alt=""></span><span class="lb"><b dir="auto">${esc(pg.title)}</b><br>${esc(String(pg.note||'').split(' · ').slice(0,2).join(', '))}</span></a>`:'';
+  return `<div class="blk">${head('textbooks',g1('textbooks',/from ([\d,]+ school textbooks)/))}<div class="shelf"${leaf?'':' style="grid-template-columns:1fr"'}><div class="books">${books}</div>${leaf}</div></div>`}):'';
+
+ /* DRAMA: one still episode with its own transcribed line on it ------------- */
+ const drama=has('tv-dramas')?safe('drama',()=>{
+  const e=pick(pics('tv-dramas'),x=>x.excerpt);
+  const line=e&&e.excerpt?String(e.excerpt).split(' / ')[0]:'';
+  const chs=series('tv-dramas').map(s=>s.name);
+  const ep=e?`<a class="ep" href="${link('tv-dramas')}"><span class="scr"><span class="pic"><img src="../${esc(e.picture)}" alt="${esc(e.title)}"></span>${line?`<span class="sub" dir="rtl">${esc(line)}</span>`:''}</span></a>`:'';
+  const cap=e?`<span class="lb"><b>${esc(e.source)}</b>, ${esc(note(e))}</span>`:'';
+  const row=chs.length?`<span class="lb"><b>${chs.length}</b> YouTube channels:<br>${esc(chs.join(', '))}</span>`:'';
+  return `<div class="blk">${head('tv-dramas',g1('tv-dramas',/from (\d+ dramas)/))}<div class="drow">${ep}<div>${cap}${row}</div></div></div>`}):'';
+
+ /* ONLINE ----------------------------------------------------------------- */
+ const online=has('social-media')?safe('online',()=>{
+  // the platforms' own marks, drawn as vector paths
+  const MARK={X:['#000','M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z'],
+   YouTube:['#FF0000','M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'],
+   TikTok:['#000','M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z']};
+  const logo=(k,h)=>`<svg class="mark" viewBox="0 0 24 24" width="${h}" height="${h}" aria-label="${k}"><path fill="${MARK[k][0]}" d="${MARK[k][1]}"/></svg>`;
+  const AV={'ARY NEWS':'obj/channels/ary.png'};
+  // every named public account the sheet gives, from its samples and any earlier list; table rows are all marked private
+  const seen=new Set(),acc=[];
+  // only the sheet's current list: independent people, no parties, state bodies, or channels
+  items('social-media').forEach(x=>{if(!x.title||!x.source||/private/i.test(x.title))return;const k=x.source+'|'+x.title;if(seen.has(k))return;seen.add(k);acc.push(x)});
+  const size=x=>{const m=String(x.note||'').match(/^([\d.,]+)([KM]?)/);if(!m)return 0;return parseFloat(m[1].replace(/,/g,''))*({K:1e3,M:1e6}[m[2]]||1)};
+  const P=['X','YouTube','TikTok'];const by_=Object.fromEntries(P.map(p=>[p,acc.filter(x=>x.source==p).sort((a,b)=>size(b)-size(a))]));
+  const N=2;
+  window.__accounts=Object.fromEntries(P.map(p=>[p,by_[p].length]));
+  const plats=P.map(p=>{const m=g1('social-media',new RegExp(p+' \\(([\\d.]+[KM])\\)'));
+   const tv=p=='TikTok'?g1('social-media',/([\d.]+ million) TikTok videos/):'';
+   return `<div class="pf"><a class="row" href="${link('social-media')}">${logo(p,30)}<span><b>${esc(m)}</b><i>accounts${tv?`, ${esc(tv)} videos`:''}</i></span></a>
+    ${by_[p].slice(0,N).map(x=>{const f=(String(x.note||'').match(/^[\d.,]+[KM]? (followers|subscribers)/)||[''])[0];
+     const av=x.picture?`<img class="av" src="../${esc(x.picture)}" style="object-position:${esc(x.focus||'50% 50%')}" alt="">`:AV[x.title]?`<img class="av" src="${AV[x.title]}" style="object-fit:contain;padding:4px" alt="">`:`<span class="av in">${esc(String(x.title)[0])}</span>`;
+     return `<a class="acc" href="${link('social-media')}" title="${esc(x.title)}">${av}<span><b>${esc(x.title)}</b><i>${esc(f)}</i></span></a>`}).join('')}</div>`}).join('');
+  return `<div class="blk"><div class="onl">${head('social-media')}<div class="plats">${plats}</div></div></div>`}):'';
+ /* RECORD ----------------------------------------------------------------- */
+ const parl=has('parliament')?safe('parliament',()=>{
+  const pa=pics('parliament');if(!pa.length)return '';
+  const tr=rows('parliament').filter(r=>typeof r[6]=='string'&&r[6].length>30&&r[2]);
+  const t=pick(tr,r=>String(r[0]).startsWith('1948'));
+  const pg=pick(pa,x=>t&&yearOf(x.note)==String(t[0]).slice(0,4),x=>/1948/.test(x.note||''));
+  // the emblem, as printed at the head of a real debate page: a small window onto that page
+  const em=pa.find(x=>/1986-07-01/.test(x.popout||x.picture||''));
+  const mark=em?`<span class="emb" title="Emblem at the head of the ${esc(note(em))} debates" style="background-image:url('../${esc(em.popout||em.picture)}')"></span>`:`<span class="emb empty" title="Emblem slot"></span>`;
+  const quote=t?`<a class="quote" href="${link('parliament')}"><p dir="${rtl(t[6])?'rtl':'ltr'}">${esc(t[6])}</p><span class="who" dir="auto">${esc(t[2])} <span dir="ltr">${fmtD(t[0])}</span></span></a>`:'';
+  return `<div class="blk">${head('parliament',span('parliament'))}<div class="house">
+   <div><a class="floor" href="${link('parliament')}" aria-label="Open the debates"><img class="on" src="../${esc(pg.picture)}" style="object-position:${esc(pg.focus||'50% 0')}" alt="${esc(pg.title)}"></a>
+   <a class="ptitle lb" href="${link('parliament')}"><b>${esc(pg.title)}</b>${note(pg)?', '+esc(note(pg)):''}</a></div>
+   <div class="aside">${mark}${quote}</div></div></div>`}):'';
+ const elec=has('elections')?safe('elections',()=>{
+  const fm=pics('elections').slice(0,4);const RR=[-16,-6,5,15];
+  const na=g1('elections',/National Assembly \(([\d.]+M) cells\)/),pr=g1('elections',/four provincial assemblies \(([\d.]+M)\)/);
+  return `<div class="blk">${head('elections',g1('elections',/Covers ([\d,]+ of [\d,]+ seats)/))}<a class="bal" href="${link('elections')}">${fm.map((x,i)=>`<span class="fm" style="--r:${RR[i]}deg;transform:rotate(${RR[i]}deg);z-index:${i<2?i+1:4-i}"><img src="../${esc(x.picture.replace('.jpg','-pop.jpg'))}" onerror="this.onerror=null;this.src='../${esc(x.picture)}'" alt=""></span>`).join('')}<img class="box" src="obj/ballot.webp" alt=""></a>
+   ${na||pr?`<div class="split">${na?`<span class="lb"><b>${esc(na)}</b> cells, National Assembly</span>`:''}${pr?`<span class="lb"><b>${esc(pr)}</b> cells, provinces</span>`:''}</div>`:''}</div>`}):'';
+ const law=has('law')?safe('law',()=>{
+  const pld=g1('law',/PLD \(([\d.]+K) cases\)/),scmr=g1('law',/SCMR \(([\d.]+K)\)/);const lw=pick(items('law'),x=>x.excerpt);
+  // volume years come from the real citations the sheet carries
+  const cites=[...items('law').map(x=>x.title),...rows('law').map(r=>r[0])].map(String);
+  const yrs=re=>[...new Set(cites.map(c=>(c.match(re)||[])[1]).filter(Boolean))].sort();
+  let py=yrs(/P L D (\d{4})/).slice(0,7),sy=yrs(/^(\d{4}) PLP \d+ \(SCMR\)/).slice(0,2);
+  if(!py.length){const c=S_('law').coverage;if(c&&c.firstYear)py=[0,1,2,3,4,5,6].map(i=>String(c.firstYear+i*12))}
+  while(py.length<7)py.push('');while(sy.length<2)sy.push('');
+  const vol=(ser,y,i)=>`<span class="vol" style="--h:${[132,132,130,132,131,132,130][i%7]}px" title="${ser}${y?' '+y:''}"><span class="lab">${ser}</span>${y?`<span class="vy">${y}</span>`:''}</span>`;
+  return `<div class="blk">${head('law',span('law'))}<div class="lawshelf"><div class="vols">${py.map((y,i)=>vol('PLD',y,i)).join('')}<span class="gap"></span>${sy.map((y,i)=>vol('SCMR',y,i)).join('')}</div><div class="ledge"></div></div>
+   <div class="split"><span class="lb"><b>PLD</b> ${esc(pld)} cases</span><span class="lb"><b>SCMR</b> ${esc(scmr)} cases</span></div>
+   ${lw?`<a class="cite" href="${link('law')}"><b>${esc(lw.title)}</b><span>${esc(lw.excerpt)}</span></a>`:''}</div>`}):'';
+ const recParts=[parl,elec,law].filter(Boolean);
+ const record=recParts.length?`<div class="rec">${recParts.join('')}</div>`:'';
+
+ /* LIBRARY: Pakhtoon, Urdu books, Chughtai ---------------------------------- */
+ const row4=(cls,arr,fn)=>`<div class="four ${cls}">${arr.map(fn).join('')}</div>`;
+ const pakh=has('archives')?safe('pakhtoon',()=>{
+  const all=pics('archives');const want=['1930-02-01','1946-03-17','1947-08','1956-05'];
+  let ar=want.map(k=>all.find(x=>x.picture.includes('/show/'+k))).filter(Boolean);
+  if(ar.length<4)ar=[...ar,...all.filter(x=>!ar.includes(x))].slice(0,4);if(!ar.length)return '';
+  const lab=x=>(x.title&&/\d{4}/.test(x.title)?x.title:note(x))||yearOf(x.picture);
+  return `<div class="blk">${head('archives',g1('archives',/across ([\d,]+ issues)/))}${row4('mags',ar,x=>`<a class="it mag" href="${link('archives')}" title="Pakhtoon, ${esc(lab(x))}"><span class="pg"><img src="../${esc(x.picture)}" alt="Pakhtoon, ${esc(lab(x))}"></span><span class="lb"><b>${esc(yearOf(lab(x)))}</b><br>${esc(String(lab(x)).replace(/\s*\d{4}$/,''))}</span></a>`)}</div>`}):'';
+ const urdu=has('urdu-books')?safe('urdu books',()=>{
+  const ub=pics('urdu-books').slice(0,4);if(!ub.length)return '';
+  return `<div class="blk">${head('urdu-books',g1('urdu-books',/spanning (\d{4} to \d{4})/))}${row4('opened',ub,x=>`<a class="it ob" href="${link('urdu-books')}" title="${esc(x.title)}"><span class="pg"><img src="../${esc(x.picture)}" style="object-position:${esc(x.focus||'50% 10%')}" alt="${esc(x.title)}"></span><span class="lb"><b>${esc(yearOf(x.note))}</b><br>${esc(String(x.note||'').split(' · ')[1]||'')}</span></a>`)}</div>`}):'';
+ const chug=has('chughtai-library')?safe('chughtai',()=>{
+  const cv=pics('chughtai-library').filter(x=>/\/covers\//.test(x.picture));const use=(cv.length?cv:pics('chughtai-library')).slice(0,4);if(!use.length)return '';
+  return `<div class="blk">${head('chughtai-library')}${row4('stand',use,x=>`<a class="it book" href="${link('chughtai-library')}" title="${esc(x.note||x.title)}"><span class="cv"><img src="../${esc(x.picture)}" alt="${esc(x.title)}"></span><span class="lb">${esc(String(x.note||'').split(' · ')[0].replace(/^item .*/,''))}</span></a>`)}</div>`}):'';
+ const libParts=[pakh,urdu,chug].filter(Boolean);
+ const library=libParts.length?`<div class="cols" style="--n:${libParts.length}">${libParts.join('')}</div>`:'';
+
+ /* THE DATA PIPELINE: the four steps, with the number of datasets at each, from the store list */
+ const store=safe('store',()=>{
+  const D=Array.isArray(window.STORE)?window.STORE:[];if(!D.length)return '';
+  const STEPS=[['raw','Raw originals','as collected'],['base','Clean text','turned into readable text'],['derived','Computed','labels, topics, and counts'],['marts','Finished tables','ready to use']];
+  const on4=D.filter(d=>STEPS.some(s=>s[0]===d.shelf)),media=new Set(on4.map(d=>d.family)).size;
+  const st=STEPS.map(([k,n,s],i)=>{const c=D.filter(d=>d.shelf===k).length;
+   return `<span class="ps${c?'':' none'}"><i>${i+1}</i><b>${n}</b><em>${s}</em><u>${c?`<b>${c}</b> dataset${c==1?'':'s'}`:'None yet'}</u></span>`}).join('');
+  return `<div class="blk" style="display:flex;flex-direction:column;flex:1"><a class="hd" href="../store.html"><span class="nm">The data <span style="white-space:nowrap">pipeline${ARROW}</span></span><span class="ct"><b>${on4.length}</b> datasets, ${media} kinds of media</span></a><a class="pipe" href="../store.html" aria-label="Open the data pipeline">${st}</a></div>`});
+ const T={news,school,drama,record,library,online,store};
+ document.getElementById('b').innerHTML=Object.keys(T).filter(k=>T[k]).map(k=>`<section class="t ${k}"><h2>${esc(QQ[k])}</h2>${T[k]}</section>`).join('');
+
+ /* behaviour: only on click or tap; nothing changes by itself ---------------- */
+ on('.fp',fpb=>{const fcap=document.getElementById('fcap');if(!fpb.length||!fcap)return;
+  const take=b=>{fpb.forEach((x,j)=>{x.classList.toggle('on',x===b);x.style.zIndex=x===b?9:j+1});const x=fps[+b.dataset.i]||{};const n=String(x.note||'').split(' · ');
+   fcap.innerHTML=`<b>${esc(x.source)}</b>${n[0]?', '+esc(n[0]):''}${n.length>1?'<br>'+esc(n.slice(1).join(', ')):''}`};
+  fpb.forEach(b=>b.onclick=()=>take(b));take(fpb[Math.min(1,fpb.length-1)])});
+});
+</script>
+<script>
+(function(){
+
+// The timeline's own short names; the Chughtai library has no dates, so it is not drawn.
+const TSHORT={'akhbar-front-pages':'Daily front pages','tv-dramas':'TV dramas'};
+const COL={'textbooks':'#E0A93C','archives':'#5E7A4E','parliament':'#2B2A27','law':'#8A5A3C','newspaper-articles':'#9E2B25','social-media':'#3F6C8C','elections':'#3E8A82','tv-pk':'#D2693C','akhbar-front-pages':'#A0729A','tv-dramas':'#C9577C','urdu-books':'#5A5FA8'};
+const UNIT={'textbooks':'pages','archives':'page sides','parliament':'sittings','law':'cases','newspaper-articles':'articles','social-media':'records','elections':'form pages','tv-pk':'videos','akhbar-front-pages':'front pages','tv-dramas':'episodes','urdu-books':'books'};
+// One real picture per collection. Court cases have no picture, so they get the citation.
+const PIC={'textbooks':'../img/textbooks/lib.jpg','archives':'../img/archives/1938-05-19.jpg','parliament':'../img/parliament/1948-03-04.jpg',
+ 'law':null,'newspaper-articles':'../img/newspaper-articles/jang.jpg','social-media':'../img/social-media/pakistan-experience.jpg',
+ 'elections':'../img/elections/na-16_p009.jpg','tv-pk':'../img/tv-pk/geo.jpg','akhbar-front-pages':'../img/akhbar-front-pages/express-tribune-2026-09-14-sm.jpg'};
+// One glyph per collection, drawn on a 24 grid in one stroke style
+const GLY={
+ 'tv-dramas':'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 9.5v5l4.5-2.5zM7 21h10"/>',
+ 'urdu-books':'<path d="M6 3.5h11.5v17H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M8 3.5v17M11 8h4"/>',
+ 'tv-pk':'<rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="m8.5 3.5 3.5 4 3.5-4M7 22h10"/>',
+ 'newspaper-articles':'<path d="M6 3h8.5L19 7.5V21H6z"/><path d="M14.5 3v4.5H19M9 11.5h7M9 14.5h7M9 17.5h4.5"/>',
+ 'akhbar-front-pages':'<path d="M4 4.5h12.5V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M16.5 8.5H20V18a2 2 0 0 1-3.5 1.3M7 8h6.5M7 11.5h6.5M7 15h4"/>',
+ 'parliament':'<path d="M2.5 19.5h19M4 19.5a8 8 0 0 1 16 0M7.5 19.5a4.5 4.5 0 0 1 9 0"/><path d="M12 4.5v2.5M5.7 7.4l1.4 2M18.3 7.4l-1.4 2"/>',
+ 'law':'<path d="M12 3.5v17M7.5 20.5h9M4.5 6.5h15"/><path d="M5.5 7 3 13a2.5 2.5 0 0 0 5 0zM18.5 7 16 13a2.5 2.5 0 0 0 5 0z"/>',
+ 'textbooks':'<path d="M3 5.5c3-1.3 6-1.3 9 .8 3-2.1 6-2.1 9-.8v13c-3-1.3-6-1.3-9 .8-3-2.1-6-2.1-9-.8z"/><path d="M12 6.3v13"/>',
+ 'archives':'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 6.5h8"/><rect x="8" y="9.5" width="8" height="6"/><path d="M8 18h4.5"/>',
+ 'elections':'<rect x="4" y="11" width="16" height="9.5" rx="1.5"/><path d="M9 11V4h6v7M8 14.5h8"/>',
+ 'social-media':'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/>'};
+const gly=(id,col)=>`<svg class="g" viewBox="0 0 24 24" style="color:${col}" aria-hidden="true">${GLY[id]}</svg>`;
+// glyph inside the chart: x, y is its top left, s its size in pixels
+const glyAt=(id,x,y,s,col)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s/24).toFixed(3)})" fill="none" stroke="${col}" stroke-width="${(1.7*24/s).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${GLY[id]}</g>`;
+// Placeholder events, to be chosen by the founders: [time, long name, short name, main event]
+const EV=[[1947.62,'Independence','Independence',1],[1958.77,'First martial law','Martial law',1],[1970.93,'First general election','First election',0],
+ [1971.96,'East Pakistan becomes Bangladesh','Bangladesh',1],[1973.6,'New constitution','Constitution',0],[1977.51,'Military coup','Coup',1],
+ [1988.88,'General election','Election',0],[1999.78,'Military coup','Coup',1],[2008.13,'General election','Election',0],[2013.36,'General election','Election',0],
+ [2018.56,'General election','Election',0],[2022.27,'No-confidence vote','No-confidence vote',0],[2024.1,'General election','Election',1],[2025.35,'Clashes with India','Clashes with India',0]];
+const T0=1925,T1=2027,MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+// The front pages run from 20 Aug to 30 Nov 2026 (the sheet's facts). The sheet has no time series, so the layer is even.
+const FP0=2026+(7+19/31)/12,FP1=2026+11/12,FPN=4113;
+const fmt=n=>Math.round(n).toLocaleString('en');
+function periods(r){ // [[start in years, width in years, count]]
+ if(r.id==='elections')return [[2024+37/365,1/12,9099]];
+ if(r.id==='akhbar-front-pages')return [[FP0,FP1-FP0,FPN]];
+ const c=r.S.coverage,out=[];let ss=c.series;if(r.id==='archives')ss=ss.filter(s=>s.name==='Page sides');
+ const n=Math.max(...ss.map(s=>s.counts.length));
+ for(let i=0;i<n;i++){let t,w;if(c.firstYear){t=c.firstYear+i;w=1}else{const [a,b]=c.firstMonth.split('-').map(Number);t=a+(b-1+i)/12;w=1/12}
+  if(t>=T0)out.push([t,w,ss.reduce((a,s)=>a+(s.counts[i]||0),0)])}return out}
+function yearCount(r,y){if(r.id==='elections')return y===2024?9099:0;if(r.id==='akhbar-front-pages')return y===2026?FPN:0;return r.per.filter(p=>Math.floor(p[0]+1e-6)===y).reduce((a,p)=>a+p[2],0)}
+// what one year holds, in the collection's own words
+function yearText(r,y){
+ if(r.id==='social-media'){const c=r.S.coverage,i=y-c.firstYear;if(i<0)return '';
+  return c.series.filter(s=>s.counts[i]).map(s=>fmt(s.counts[i])+' '+s.name).join(', ')}
+ const n=yearCount(r,y);return n?fmt(n)+' '+UNIT[r.id]:''}
+function firstLast(r){const nz=r.per.filter(p=>p[2]>0);return [nz[0][0],nz[nz.length-1][0]+nz[nz.length-1][1]]}
+function span(r){if(r.id==='elections')return 'February 2024';if(r.id==='akhbar-front-pages')return '20 Aug to 30 Nov 2026, still growing';
+ const c=r.S.coverage,[a,b]=firstLast(r);
+ if(c.firstYear)return Math.floor(a)+' to '+Math.floor(b-1e-6);const m=t=>MON[Math.round((t%1)*12)%12]+' '+Math.floor(t+1e-6);return m(a)+' to '+m(b-1/12)}
+const headline=r=>(r.S.facts[0].match(/<b>(.*?)<\/b>/)||[,''])[1];
+const picHTML=(r,cls)=>PIC[r.id]?`<img class="${cls}" src="${PIC[r.id]}" alt="">`:`<span class="${cls} cite">PLD<br>1974<br>SC 319</span>`;
+const dark=id=>COL[id]==='#E0A93C'?'#B07F1C':COL[id];
+// smoothing in time, not in pixels: about a year and a half before 2020, a month or so after
+const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))};
+const Phi=z=>.5*(1+erf(z/Math.SQRT2));
+function smooth(r,ts){ // exact Gaussian blur of the step function, so edges stay clean at any width
+ const bins=r.id==='elections'?[[2024.02,.18,1]]:r.id==='akhbar-front-pages'?[[FP0,FP1-FP0,.42]]
+  :r.per.map(p=>[p[0],p[1],p[2]?.3+.7*Math.sqrt(p[2]/r.max):0]).filter(b=>b[2]);
+ return ts.map(t=>{const sg=t<2017?1.3:t>2020?.05:1.3+(t-2017)/3*(.05-1.3);let v=0,hit=0;
+  for(const [b0,w,f] of bins){if(b0>t+5*sg||b0+w<t-5*sg)continue;v+=f*(Phi((b0+w-t)/sg)-Phi((b0-t)/sg));if(t>=b0&&t<b0+w)hit=1}
+  return hit?Math.max(v,.2):v})}
+// 1D label placement: keeps order, never overlaps, moves each label as little as it can
+function place(it,lo,hi){const B=[];
+ it.forEach(o=>{B.push({a:[o],W:o.w,s:o.c-o.w/2,n:1});
+  while(B.length>1){const p=B[B.length-2],q=B[B.length-1],cl=b=>Math.min(Math.max(b.s/b.n,lo),hi-b.W);
+   if(cl(p)+p.W<=cl(q))break;p.s+=q.s-q.n*p.W;p.n+=q.n;p.W+=q.W;p.a=p.a.concat(q.a);B.pop()}});
+ B.forEach(b=>{let l=Math.min(Math.max(b.s/b.n,lo),hi-b.W);b.a.forEach(o=>{o.x=l+o.w/2;l+=o.w})});return it}
+const lum=h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
+// inside-out order: oldest in the middle, newer ones added alternately; the two short collections on the outer edges
+const EDGE_TOP='elections',EDGE_BOT='akhbar-front-pages';
+function order(all){const rows=all.filter(r=>r.S).map(r=>{r.per=periods(r);[r.a,r.b]=firstLast(r);r.max=Math.max(...r.per.filter(p=>p[0]+p[1]>T0).map(p=>p[2]));return r});
+ const bys=rows.filter(r=>r.id!==EDGE_TOP&&r.id!==EDGE_BOT).sort((p,q)=>p.a-q.a),ord=[];bys.forEach((r,i)=>i%2?ord.unshift(r):ord.push(r));
+ return [rows.find(r=>r.id===EDGE_TOP),...ord.reverse(),rows.find(r=>r.id===EDGE_BOT)]}
+// the hover card: a year, its event, and either every collection or the one under the pointer
+function tipHTML(rows,yr,one,link){
+ const ev=EV.filter(v=>Math.floor(v[0])===yr).map(v=>v[1]).join(', ');let h=`<b class="ty">${yr}</b>${ev?`<em>${ev}</em>`:''}`;
+ if(one){const n=yearText(one,yr);
+  h+=`<div class="one">${picHTML(one,'th')}<div><strong style="color:${dark(one.id)}">${gly(one.id,dark(one.id))}${one.short}</strong><span>${span(one)}</span><span>${headline(one)} in all</span></div></div>
+  <div class="yn">${n?`In ${yr}: <u>${n}</u>`:`No data for ${yr}`}</div>${link?`<a class="go" href="../sheet.html?d=${one.id}">Open the sheet</a>`:''}`}
+ else{const ls=[...rows].sort((p,q)=>p.a-q.a).map(r=>{const n=yearText(r,yr);return n?`<div class="r"><i style="background:${COL[r.id]}">${gly(r.id,lum(COL[r.id])>.55?'#2B2A27':'#fff')}</i><span>${r.short}</span><u>${n}</u></div>`:''}).join('');
+  h+=ls||'<div class="none">No data for this year</div>'}
+ return h}
+
+const tl=document.getElementById('tl'),tip=document.getElementById('tip');let rows=[];
+// text width, measured in a hidden svg so the real font and stretch are used
+const tw=(s,f)=>{let m=document.getElementById('meas');if(!m){document.body.insertAdjacentHTML('beforeend','<svg id="meas" style="position:absolute;visibility:hidden;left:0;top:0"><text></text></svg>');m=document.getElementById('meas')}
+ const t=m.firstChild,[w,z,...fam]=f.split(' ');t.setAttribute('font-weight',w);t.setAttribute('font-size',parseFloat(z));t.setAttribute('font-family',fam.join(' '));t.textContent=s;return t.getComputedTextLength()};
+window.__timeline=()=>{const mine=SHEETS.filter(r=>r.S&&r.id in COL&&r.id!=='chughtai-library').map(r=>({...r,short:TSHORT[r.id]||r.short}));
+ mine.forEach(r=>{if(!(r.id in PIC)){try{const it=(r.S.samples.items||[]).find(x=>x.picture);PIC[r.id]=it?'../'+it.picture:null}catch(e){PIC[r.id]=null}}});
+ rows=order(mine).filter(Boolean);document.fonts.ready.then(draw);addEventListener('resize',()=>{clearTimeout(window._t);window._t=setTimeout(draw,120)})};
+
+// a label in a layer, or a callout: glyph then name
+function nameSVG(r,x,yb,fs,col,cls,li,anchor){
+ const g=Math.round(fs*1.2),w=g+6+tw(r.short,`650 ${fs}px Archivo`),x0=anchor==='end'?x-w:x;
+ return `<g class="${cls}" data-i="${li}" pointer-events="none">${glyAt(r.id,x0,yb-fs*.36-g/2,g,col)}<text x="${(x0+g+6).toFixed(1)}" y="${yb.toFixed(1)}" font-size="${fs}" font-weight="650" font-family="Archivo" fill="${col}">${r.short}</text></g>`}
+const nameW=(r,fs)=>Math.round(fs*1.2)+6+tw(r.short,`650 ${fs}px Archivo`);
+
+function draw(){
+ const W=tl.clientWidth,mob=W<640,L=4,R=W-4;
+ // two speeds: 1925 to 2020 compressed by decade, then 2020 to 2027 drawn wider
+ const K=[[T0,0],[2020,mob?.46:.45],[T1,1]];
+ const x=t=>{t=Math.min(Math.max(t,T0),T1);for(let i=1;i<K.length;i++)if(t<=K[i][0]){const f=K[i-1][1]+(t-K[i-1][0])/(K[i][0]-K[i-1][0])*(K[i][1]-K[i-1][1]);return L+f*(R-L)}};
+ const inv=px=>{const f=(px-L)/(R-L);for(let i=1;i<K.length;i++)if(f<=K[i][1])return K[i-1][0]+(f-K[i-1][1])/(K[i][1]-K[i-1][1])*(K[i][0]-K[i-1][0]);return T1};
+ const ratio=Math.round(((K[2][1]-K[1][1])/(T1-2020))/(K[1][1]/(2020-T0)));
+ const st=2,xs=[];for(let px=L;px<=R;px+=st)xs.push(px);const ts=xs.map(inv);
+ rows.forEach(r=>{r.v=smooth(r,ts)});
+ const core=xs.map((_,i)=>rows.slice(1,-1).reduce((a,r)=>a+r.v[i],0)),sTop=rows[0].v,sBot=rows[rows.length-1].v;
+ const mUp=Math.max(...xs.map((_,i)=>core[i]/2+sTop[i])),mDn=Math.max(...xs.map((_,i)=>core[i]/2+sBot[i]));
+ const U=Math.min(mob?34:100,(mob?230:470)/(mUp+mDn));
+ // ---- the event rail: every event on it, in two rows so leaders stay short; labels never collide ----
+ const evs=EV.map((e,i)=>({t:e[0],s:e[2],full:e[1],n:i+1,yr:Math.floor(e[0]),X:x(e[0])}));
+ let RY,ev='';
+ if(mob){RY=34;evs.forEach(e=>{e.c=e.X;e.w=19});place(evs,L,W-4);
+  evs.forEach(e=>{ev+=`<g class="ev" data-y="${e.yr}"><path d="M${e.x} 20V24L${e.X} ${RY-4}V${RY}" fill="none" stroke="rgba(43,42,39,.4)"/><circle class="d" cx="${e.X}" cy="${RY}" r="2.6" fill="#9E2B25"/><circle cx="${e.x}" cy="11" r="8.5" fill="#9E2B25"/><text x="${e.x}" y="14.6" font-size="10" font-weight="600" fill="#fff" text-anchor="middle">${e.n}</text></g>`})}
+ else{
+  const G=8,ROW=[0,40];RY=92; // row 0 sits nearest the rail, row 1 above it
+  evs.forEach(e=>{e.w=Math.max(tw(e.yr,'600 12.5px Inter'),tw(e.s,'400 12px Inter'))+G;e.c=e.X});
+  // try every split of the labels into the two rows; keep the one that moves labels least,
+  // the far row leader drops straight through the near row at its own date, so no near row label may sit on that date
+  const nE=evs.length;let bestS=1e18,bestM=0;
+  for(let m=0;m<(1<<nE);m++){const rw=[[],[]];evs.forEach((e,i)=>rw[(m>>i)&1].push({c:e.X,w:e.w,X:e.X}));
+   rw.forEach(r=>place(r,L,W-4));let sc=0;rw.forEach((r,k)=>r.forEach(o=>{sc+=Math.abs(o.x-o.X)+(k?4:0)}));
+   for(const o of rw[1])for(const q of rw[0])if(Math.abs(o.X-q.x)<q.w/2-2)sc+=1e6;
+   if(sc<bestS){bestS=sc;bestM=m}}
+  evs.forEach((e,i)=>{e.row=(bestM>>i)&1});
+  [0,1].forEach(k=>place(evs.filter(e=>e.row===k),L,W-4));
+  evs.forEach(e=>{const y0=RY-24-ROW[e.row],yb=y0+4,bend=RY-10,str=Math.abs(e.x-e.X)<1.5;
+   const d=str?`M${e.X} ${yb}V${RY}`:e.row?`M${e.x} ${yb}L${e.X} ${RY-50}V${RY}`:`M${e.x} ${yb}V${bend-6}L${e.X} ${bend}V${RY}`;
+   ev+=`<g class="ev" data-y="${e.yr}"><path d="${d}" fill="none" stroke="rgba(43,42,39,.35)"/><circle class="d" cx="${e.X}" cy="${RY}" r="3" fill="#9E2B25"/>
+   <text class="yt" x="${e.x}" y="${y0-15}" font-size="12.5" font-weight="600" fill="#2B2A27" text-anchor="middle">${e.yr}</text><text class="nt" x="${e.x}" y="${y0}" font-size="12" fill="rgba(43,42,39,.62)" text-anchor="middle">${e.s}</text></g>`})}
+ const cy=RY+(mob?32:46)+mUp*U,bot=cy+mDn*U,H=bot+(mob?40:60);
+ let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}">`;
+ // prominent expanded 2020-2026 zone with vertical scale-break lines and note
+ const zx=x(2020),noteTxt=mob?'From 2020, drawn '+ratio+'x wider':'From 2020, each year is drawn '+ratio+' times wider';
+ const nw=tw(noteTxt,`${mob?600:600} ${mob?10.5:12}px Inter`)+18;
+ s+=`<rect x="${zx}" y="${RY+10}" width="${R-zx}" height="${H-RY-10}" rx="3" fill="rgba(227,172,59,.16)"/>`;
+ // vertical decade lines (compressed side) vs vertical year lines (expanded side)
+ const dec=mob?[1950,1975,2000]:[1930,1940,1950,1960,1970,1980,1990,2000,2010],yrs=mob?[2020,2022,2024,2026]:[2020,2021,2022,2023,2024,2025,2026];
+ dec.forEach(y=>{const X=x(y);s+=`<line x1="${X}" x2="${X}" y1="${RY+10}" y2="${H-22}" stroke="rgba(34,33,30,.09)" stroke-width="1"/><text x="${X}" y="${H-6}" font-size="${mob?10.5:12}" fill="rgba(34,33,30,.54)" text-anchor="middle">${y}</text>`});
+ [2021,2022,2023,2024,2025,2026].forEach(y=>{const X=x(y);s+=`<line x1="${X}" x2="${X}" y1="${RY+38}" y2="${H-22}" stroke="rgba(34,33,30,.15)" stroke-width="1"/>`});
+ // prominent vertical double-line scale break at 2020
+ s+=`<line x1="${zx-2}" x2="${zx-2}" y1="${RY+10}" y2="${H-22}" stroke="rgba(158,43,37,.42)" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+ s+=`<line x1="${zx+2}" x2="${zx+2}" y1="${RY+10}" y2="${H-22}" stroke="#9E2B25" stroke-width="1.5"/>`;
+ s+=`<path d="M${zx-4} ${H-18}l3-8M${zx+1} ${H-18}l3-8" stroke="#9E2B25" stroke-width="1.4" fill="none"/>`;
+ // scale labels on both sides of the 2020 break
+ if(!mob)s+=`<text x="${(L+zx)/2}" y="${RY+28}" font-size="11.5" font-weight="500" fill="rgba(34,33,30,.48)" text-anchor="middle">1925 to 2019 · compressed by decade</text>`;
+ s+=`<rect class="tl-note-bg" x="${((zx+R)/2-nw/2).toFixed(1)}" y="${RY+15}" width="${nw.toFixed(1)}" height="${mob?18:20}" rx="2" fill="#FFE45C"/>`;
+ s+=`<text x="${(zx+R)/2}" y="${RY+(mob?27.5:29)}" font-size="${mob?10.5:12}" font-weight="600" fill="#22211E" text-anchor="middle">${noteTxt}</text>`;
+ yrs.forEach(y=>{s+=`<text x="${x(y+.5)}" y="${H-6}" font-size="${mob?10.5:12}" font-weight="600" fill="rgba(34,33,30,.72)" text-anchor="middle">${y}</text>`});
+ // event hairlines from the rail down to the ribbon, under the layers
+ s+=`<line x1="${L}" x2="${W-4}" y1="${RY}" y2="${RY}" stroke="rgba(43,42,39,.22)"/>`;
+ evs.forEach(e=>{s+=`<line x1="${e.X}" x2="${e.X}" y1="${RY}" y2="${bot}" stroke="rgba(158,43,37,.22)" stroke-dasharray="2 3"/>`});
+ // layer edges, top to bottom
+ const top=xs.map((_,i)=>cy-(core[i]/2+sTop[i])*U);let acc=top.slice();
+ rows.forEach(r=>{const up=acc.slice(),lo=acc.map((a,i)=>a+r.v[i]*U);acc=lo;r.up=up;r.lo=lo});
+ // names: inside the layer where glyph and name fit; the two short edge collections get a callout beside them
+ let labs='',leads='';const below=[];
+ rows.forEach((r,li)=>{
+  if(mob)return;
+  const edge=li===0?'top':li===rows.length-1?'bot':null;
+  let fs,n,best=-1,bi=0,by=0;
+  if(!edge)for(fs of [16,15,14,13,12.5]){const w=nameW(r,fs)+10;n=Math.ceil(w/st);best=-1;bi=0;const half=Math.max(fs*.62,fs*.6+1);
+   for(let i=0;i+n<xs.length;i++){let a=-1e9,z=1e9;for(let j=i;j<=i+n;j++){a=Math.max(a,r.up[j]);z=Math.min(z,r.lo[j])}const m=(z-a)/2-half;if(m>best){best=m;bi=i;by=(a+z)/2}}if(best>=.5)break}
+  if(!edge&&best>=.5){const yy=by+fs*.36;
+   labs+=nameSVG(r,xs[bi]+5,yy,fs,lum(COL[r.id])>.55?'#2B2A27':'#fff','lab',li);return}
+  const pm=Math.max(...r.v),pk=r.v.map((v,i)=>v>=pm*.9?i:-1).filter(i=>i>=0),i=pk[pk.length>>1];
+  if(edge==='top'){ // callout to the left of the layer, on a short straight leader, clear of the ribbon
+   const fs2=15,w=nameW(r,fs2),gap=14;let y=(r.up[i]+r.lo[i])/2;
+   // the leader ends where it first meets this layer
+   let j=i;while(j>0&&r.v[j-1]>.02&&y>r.up[j-1]&&y<r.lo[j-1])j--;const ex=xs[j]+2;
+   const j0=Math.max(0,Math.floor((ex-gap-w-L)/st)),j1=j;
+   if(edge==='top'){const lim=Math.min(...r.lo.slice(j0,j1+1));y=Math.min(y,lim-fs2*.62-4)}
+   else{const lim=Math.max(...r.up.slice(j0,j1+1));y=Math.max(y,lim+fs2*.62+4)}
+   leads+=`<path class="lab" data-i="${li}" d="M${ex-gap+4} ${y}H${xs[i]}" stroke="${COL[r.id]}" stroke-width="1.3" fill="none"/>`;
+   labs+=nameSVG(r,ex-gap,y+fs2*.36,fs2,dark(r.id),'lab',li,'end');return}
+  const w=nameW(r,14)+18;below.push({r,li,i,c:edge==='bot'?xs[i]-w/2+14:xs[i],w})});
+ if(below.length){below.sort((p,q)=>p.c-q.c);place(below,L,W-4);
+  const btm=rows[rows.length-1].lo;below.forEach(b=>{const o=b,X=xs[o.i],j0=Math.max(0,Math.floor((b.x-b.w/2-L)/st)),j1=Math.min(xs.length-1,Math.ceil((b.x+b.w/2-L)/st)),ly=Math.min(bot+26,Math.max(...btm.slice(j0,j1+1),o.r.lo[o.i])+34);
+   const l0=b.x-b.w/2+9,l1=b.x+b.w/2-9,lx=Math.min(Math.max(X,l0+6),l1-6);
+   leads+=`<path class="lab" data-i="${o.li}" d="M${X} ${o.r.lo[o.i]}V${ly-24}L${lx} ${ly-16}" stroke="${COL[o.r.id]}" stroke-width="1.3" fill="none"/>`;
+   labs+=nameSVG(o.r,b.x-b.w/2+9,ly+1,14,dark(o.r.id),'lab',o.li)})}
+ s+=leads;
+ rows.forEach((r,li)=>{let d='M'+xs.map((px,i)=>px.toFixed(1)+' '+r.up[i].toFixed(1)).join('L');d+='L'+xs.map((px,i)=>px.toFixed(1)+' '+r.lo[i].toFixed(1)).reverse().join('L')+'Z';
+  s+=`<a href="../sheet.html?d=${r.id}" aria-label="${r.short}"><path class="lay" data-i="${li}" d="${d}" fill="${COL[r.id]}"/></a>`});
+ s+=labs+ev+`<line id="cur" y1="${RY+10}" y2="${H-22}" stroke="#2B2A27" stroke-width="1" visibility="hidden" pointer-events="none"/></svg>`;
+ tl.querySelectorAll(':scope > svg').forEach(e=>e.remove());tl.insertAdjacentHTML('beforeend',s);
+ document.getElementById('leg').innerHTML=[...rows].sort((p,q)=>p.a-q.a).map(r=>`<li><i style="background:${COL[r.id]}">${gly(r.id,lum(COL[r.id])>.55?'#2B2A27':'#fff')}</i><a href="../sheet.html?d=${r.id}">${r.short}</a></li>`).join('');
+ document.getElementById('evl').innerHTML=evs.map(e=>`<li><i>${e.n}</i><span><b>${e.yr}</b>${e.full}</span></li>`).join('');
+ hover(tl.querySelector(':scope > svg'),inv,L,R,W,H);
+}
+// hover and tap. Mouse: hover shows the year, a click on a layer opens its sheet.
+// Touch: a tap shows the same card, pinned, with a link to the sheet.
+function hover(svg,inv,L,R,W,H){
+ const cur=svg.querySelector('#cur');let touch=false;
+ const show=(ev,pin)=>{const b=svg.getBoundingClientRect(),px=ev.clientX-b.left,py=ev.clientY-b.top;if(px<L||px>R){hide();return}
+  const yr=Math.min(Math.floor(inv(px)),2026),lay=ev.target.closest&&ev.target.closest('.lay'),on=lay?lay.dataset.i:null;
+  tl.classList.toggle('focus',on!=null);svg.querySelectorAll('.lay,.lab').forEach(e=>e.classList.toggle('on',e.dataset.i===on));
+  svg.querySelectorAll('.ev').forEach(e=>e.classList.toggle('on',+e.dataset.y===yr));
+  tip.innerHTML=tipHTML(rows,yr,on!=null?rows[on]:null,pin&&on!=null);tip.style.display='block';tip.classList.toggle('pin',!!pin);
+  cur.setAttribute('x1',px);cur.setAttribute('x2',px);cur.setAttribute('visibility','visible');
+  const tw=tip.offsetWidth,th=tip.offsetHeight;
+  let lx=px>W/2?px-tw-16:px+16;lx=Math.max(0,Math.min(lx,W-tw));tip.style.left=lx+'px';tip.style.top=Math.max(0,Math.min(py-30,H-th))+'px'};
+ const hide=()=>{cur.setAttribute('visibility','hidden');tip.style.display='none';tl.classList.remove('focus');svg.querySelectorAll('.ev.on').forEach(e=>e.classList.remove('on'))};
+ svg.addEventListener('pointerdown',e=>{touch=e.pointerType!=='mouse'});
+ svg.onmousemove=e=>{if(!touch)show(e,false)};svg.onmouseleave=()=>{if(!touch)hide()};
+ svg.addEventListener('click',e=>{if(touch){e.preventDefault();show(e,true)}});
+ document.addEventListener('click',e=>{if(touch&&!svg.contains(e.target)&&!tip.contains(e.target))hide()});
+}
+
+})();
+loadSheets(()=>{try{__questions()}catch(e){console.warn(e)}try{__timeline()}catch(e){console.warn(e)}});
+</script>
+
+
+</body></html>

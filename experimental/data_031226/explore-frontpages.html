@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · Front pages</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Iosevka+Charon:ital,wght@0,400;0,500;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<!--
+  semicolon explore page: daily front pages of Pakistani newspapers (akhbar).
+  The list of papers and days comes from a small lookup service at api/frontpages/meta.
+  The pictures come from the public akhbar site, akhbar.semicolon.pk, which already serves
+  a thumbnail, a display WebP, and the full JPEG for every captured page.
+  How it is built: explore-build/frontpages/README.md
+-->
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Franklin;src:url(fonts/franklin-800.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:InterTight;src:url(fonts/intertight-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:InterTight;src:url(fonts/intertight-600.woff2) format("woff2");font-weight:600}
+/* Deep Chalk + Crisp Sharp, from design-system/explore.html. --mono is the label font: its value is copied from that file's --lbl */
+:root{--canvas:#E6DFCF;--card:#FFFDF8;--ink:#22211E;--irgb:34,33,30;--lal:#9E2B25;--marigold:#E3AC3B;--mrgb:227,172,59;
+--soft:rgba(34,33,30,.66);--faint:rgba(34,33,30,.48);--hair:rgba(34,33,30,.11);--mono:"Iosevka Charon","Iosevka Aile",sans-serif;
+--t:Inter,"Helvetica Neue",Arial,sans-serif;--tt:InterTight,Inter,sans-serif;--ar:Archivo,Inter,sans-serif;--ur:"Noto Naskh Arabic","Geeza Pro",serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font:400 14px/1.5 var(--t);-webkit-font-smoothing:antialiased}
+.top{max-width:1180px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;justify-content:space-between}
+.wm{font:800 30px/1 Franklin;font-style:italic;letter-spacing:-.022em;color:var(--lal);position:relative;display:inline-block;padding:0 .12em;text-decoration:none}
+.wm:before{content:"";position:absolute;left:-.04em;right:-.06em;top:26%;bottom:4%;background:linear-gradient(90deg,rgba(var(--mrgb),0) 0%,rgba(var(--mrgb),.92) 3%,rgba(var(--mrgb),.82) 55%,rgba(var(--mrgb),.95) 88%,rgba(var(--mrgb),0) 100%);transform:rotate(-.7deg)}
+.wm b{position:relative;font-weight:inherit}.wm i{font-style:normal}
+.top .tr{font:500 12px var(--mono);color:var(--faint)}.top .tr a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 28px 80px;display:grid;gap:16px}
+.c{background:var(--card);border:0;border-radius:3px;box-shadow:none;padding:20px 24px}
+.search-card{background:#F4DEAC}.search-card h1{color:#22211E}
+.wall-card{background:#EFE1CC}
+h1{font:700 26px/1.1 var(--ar);font-stretch:88%;letter-spacing:-.015em;margin:0 0 4px;color:var(--lal)}
+.sub{font:500 14.5px/1.45 var(--tt);color:var(--soft);margin:0 0 14px}.sub b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}.chips span{font:500 12px var(--mono);color:var(--faint);margin-right:2px;min-width:60px}
+.chip{font:500 12.5px/1 var(--mono);border:0;background:rgba(34,33,30,.10);border-radius:2px;padding:6px 10px;cursor:pointer;color:#22211E}
+.chip:hover,.chip.on{background:#22211E;color:#F4DEAC}.chip[disabled]{opacity:.38;cursor:default;background:rgba(34,33,30,.10);color:#22211E}
+.chip small{font-size:11px;opacity:.6;margin-left:4px}
+h2{font:650 16px/1.25 var(--ar);margin:0 0 2px}
+.note{font:400 12px/1.4 var(--mono);color:var(--faint);margin:0 0 10px}
+.say{font:500 19px/1.4 var(--tt);margin:0 0 6px;max-width:70ch}.say b{font-weight:600}
+.msg{color:var(--soft);font:500 14px var(--tt);padding:8px 0}
+.foot{font-size:12px;color:var(--faint);max-width:86ch}.foot a{color:inherit}
+#tt{position:fixed;z-index:90;background:#1F1D1B;color:#F4EFE6;font:12.5px/1.45 var(--t);padding:7px 10px;border-radius:3px;display:none;pointer-events:none;white-space:pre-line}
+.hide{display:none!important}
+/* the days: one row per month, one square per day of the month */
+.cal{display:grid;grid-template-columns:44px repeat(31,1fr);gap:3px;margin:8px 0 6px;align-items:center}
+.cal .mo{font:500 12px var(--mono);color:var(--soft)}
+.cal i{height:22px;border-radius:2px;cursor:pointer;position:relative;background-color:#FFFDF8}
+.cal i.no{background:repeating-linear-gradient(135deg,rgba(34,33,30,.16) 0 3px,rgba(34,33,30,.05) 3px 6px),#FFFDF8}
+.cal i.on{outline:2.5px solid #22211E;outline-offset:1.5px;z-index:1}
+.cal i:hover{outline:2px solid rgba(34,33,30,.55);outline-offset:1px}
+.cal i.fut{background:none;cursor:default;outline:0}
+.key{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font:400 12px var(--mono);color:var(--faint)}.key i{display:inline-block;width:14px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px;background-color:#FFFDF8}
+.dayhead{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.nav{display:flex;gap:6px;flex-shrink:0}
+.gaps{font-size:13px;color:var(--soft);margin:0 0 16px;max-width:110ch}.gaps b{color:var(--ink);font-weight:600}
+/* the wall of front pages */
+.wall{display:grid;grid-template-columns:repeat(8,1fr);gap:18px 12px}
+.pg{min-width:0;display:flex;flex-direction:column;justify-content:flex-start;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;position:relative}
+.pg .im{position:relative;aspect-ratio:3/4;border:1px solid rgba(34,33,30,.14);border-radius:2px;overflow:hidden;background:#e7e4dc}
+.pg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.pg:hover .im,.pg:focus-visible .im{outline:3px solid var(--marigold)}
+.pg b{display:block;font:600 12px/1.25 var(--tt);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg .nn{display:block;min-height:19.5px;font:400 13px/1.5 var(--ur);direction:rtl;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft)}
+.pg .ci{font:400 12px/1.4 var(--mono);color:var(--faint)}
+.pg.wd .im img{opacity:.45}
+.wdtag{position:absolute;left:5px;right:5px;bottom:5px;background:#7E211C;color:#FDF8EF;font:700 10.5px/1.25 var(--mono);padding:3px 5px;border-radius:2px}
+/* the page, large */
+#ov{position:fixed;inset:0;z-index:80;background:rgba(30,28,24,.6);display:none;padding:24px}
+#ov.on{display:flex;align-items:center;justify-content:center}
+.ovc{background:#FFFDF8;border-radius:3px;width:min(1180px,100%);height:100%;display:grid;grid-template-columns:1fr 330px;overflow:hidden}
+.ovl{background:#3a3833;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:14px;position:relative}
+.ovl img{max-width:100%;display:block;background:#e7e4dc;border-radius:2px}
+.ovl .none{color:#fff;font:500 15px var(--tt);margin-top:30%;text-align:center;max-width:36ch}
+.ovr{padding:18px 20px;display:flex;flex-direction:column;gap:10px;overflow:auto;min-width:0}
+.ovr h3{font:650 20px/1.2 var(--ar);margin:0}.ovr .nn{font:400 18px/1.6 var(--ur);direction:rtl;text-align:left;color:var(--soft)}
+.ovr .meta{font:400 12px/1.45 var(--mono);color:var(--faint)}
+.ovr .dt{font:700 14px var(--mono)}
+.ovr a{color:var(--ink);font:500 13px var(--tt)}
+.ovr .wdnote{background:#F6E0DA;padding:7px 9px;font-size:12.5px;border-radius:2px}
+.ovr .row{display:flex;gap:6px;align-items:center}.ovr .row .chip{flex:1}
+.strip{display:grid;grid-template-columns:repeat(31,1fr);gap:2px}
+.strip i{height:11px;border-radius:1px;cursor:pointer}
+.strip i.on{outline:2px solid var(--marigold);outline-offset:1px}
+.strip i.fut{background:none;cursor:default}
+.x{border:0;background:none;font:500 24px/1 var(--t);cursor:pointer;color:var(--soft);padding:0 4px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+kbd{font:500 11px var(--mono);border:0;background:rgba(34,33,30,.09);border-radius:2px;padding:0 4px;color:var(--soft)}
+@media (max-width:1000px){.wall{grid-template-columns:repeat(5,1fr)}.ovc{grid-template-columns:1fr 280px}}
+@media (max-width:700px){.wall{grid-template-columns:repeat(3,1fr)}.ovc{grid-template-columns:1fr;grid-template-rows:1fr auto}#ov{padding:6px}.cal{grid-template-columns:34px repeat(31,1fr);gap:2px}}
+</style><meta name="robots" content="noindex,nofollow">
+</head><body>
+<header class="top"><a class="wm" href="index.html"><b>semicolon<i>;</i></b></a><span class="tr">Explore / Front pages · <a href="sheet.html?d=akhbar-front-pages">about this data</a></span></header><script src="site.js"></script>
+<div class="wrap">
+  <section class="c search-card">
+    <h1>One day, every front page</h1>
+    <p class="sub" id="sub">Compare front pages from Pakistani newspapers on any date, side by side.</p>
+    <p class="note" style="margin:0">Each square is a day; darker squares have more captured front pages. Click any date to browse its papers.</p>
+    <div class="cal" id="cal"></div>
+    <div class="key" id="key"></div>
+    <div class="chips" id="langs"><span>Language</span></div>
+    <div class="chips" id="cities"><span>City</span></div>
+  </section>
+
+  <section class="c wall-card">
+    <div class="dayhead"><p class="say" id="say">Loading…</p>
+      <div class="nav"><button class="chip" id="prev" title="Previous day (left arrow)">← Previous day</button><button class="chip" id="next" title="Next day (right arrow)">Next day →</button><button class="chip" id="rnd">Random day</button></div></div>
+    <p class="gaps" id="gaps"></p>
+    <div class="wall" id="wall"></div>
+  </section>
+
+  <p class="foot">Each image is the front page as published on the newspaper's e-paper site. We run a capture every evening (Pakistan time) and retry missed papers the next morning when the site supports archive dates. We keep one city edition per newspaper. Pages flagged <b>wrong date</b> are older editions saved under a newer date (either identical to an earlier capture or carrying an earlier date in the filename); we keep them visible with a label, but exclude them from daily counts. Images are served by <a href="https://akhbar.semicolon.pk/" target="_blank" rel="noopener">akhbar.semicolon.pk</a>. <a href="sheet.html?d=akhbar-front-pages">See the data sheet for known gaps.</a></p>
+</div>
+
+<div id="ov"><div class="ovc">
+  <div class="ovl" id="ov-l"></div>
+  <div class="ovr">
+    <div class="hd"><div><h3 id="ov-n"></h3><div class="nn" id="ov-nn"></div><div class="meta" id="ov-m"></div></div><button class="x" id="ov-x" aria-label="Close">×</button></div>
+    <div class="dt" id="ov-d"></div>
+    <div class="wdnote hide" id="ov-w"></div>
+    <div class="row"><button class="chip" id="ov-p">← Previous day</button><button class="chip" id="ov-q">Next day →</button></div>
+    <div class="meta">Use <kbd>←</kbd> <kbd>→</kbd> to step through dates, or <kbd>Esc</kbd> to close.</div>
+    <div><h2 style="font-size:13.5px">Capture history</h2><p class="note" id="ov-sn" style="margin-bottom:6px"></p><div id="ov-s"></div></div>
+    <a id="ov-full" target="_blank" rel="noopener">Open full-size image ↗</a>
+    <a id="ov-wall" target="_blank" rel="noopener">This day on akhbar.semicolon.pk ↗</a>
+    <a id="ov-ep" target="_blank" rel="noopener">Paper's e-paper site ↗</a>
+  </div>
+</div></div>
+<div id="tt"></div>
+<script>
+const API='https://api.semicolon.pk/frontpages/',AK='https://akhbar.semicolon.pk/',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],tt=$('#tt');
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const LANG={urdu:'Urdu',english:'English',sindhi:'Sindhi',punjabi:'Punjabi',brahui:'Brahui'};
+const LTAG={urdu:'ur',sindhi:'sd',punjabi:'pnb',brahui:'brh'};
+let M=null,DAY={},S={d:null,l:'',c:'',p:''};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D=s=>new Date(s+'T00:00:00Z');
+const long=s=>{const d=D(s);return `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MN[d.getUTCMonth()]} ${d.getUTCFullYear()}`};
+const short=s=>{const d=D(s);return `${d.getUTCDate()} ${MN[d.getUTCMonth()].slice(0,3)}`};
+const cityName=c=>c==='national'?'National':c;
+const num=n=>n<10?['no','one','two','three','four','five','six','seven','eight','nine'][n]:n.toLocaleString();
+function tip(t,x,y){tt.textContent=t;tt.style.display='block';tt.style.left=Math.max(8,Math.min(x+14,innerWidth-tt.offsetWidth-8))+'px';tt.style.top=(y+16)+'px'}
+const untip=()=>tt.style.display='none';
+const thumb=(d,s)=>`${AK}archive/${d}/${s}.thumb.jpg`;
+
+function state(){const u=new URL(location);['d','l','c','p'].forEach(k=>u.searchParams.delete(k));['d','l','c','p'].forEach(k=>{if(S[k])u.searchParams.set(k,S[k])});history.replaceState(null,'',u)}
+
+// a day's real pages: captured, and not a wrong-date copy
+const real=d=>d.run?d.ok.filter(i=>!d.rep[i]):[];
+const pass=i=>{const p=M.papers[i];return (!S.l||p.l===S.l)&&(!S.c||p.c===S.c)};
+
+function cal(){
+ // shade between lo and the busiest day, so the usual 30 to 45 pages do not all look alike
+ const cnt=d=>d.run?real(d).filter(pass).length:0,mx=Math.max(1,...M.days.map(cnt)),lo=Math.floor(mx*.45);
+ const shade=r=>r?(.14+.86*Math.max(0,Math.min(1,(r-lo)/Math.max(1,mx-lo)))).toFixed(2):.04;
+ const months=[...new Set(M.days.map(d=>d.d.slice(0,7)))];
+ let h='';
+ months.forEach(m=>{const [y,mo]=m.split('-').map(Number),n=new Date(Date.UTC(y,mo,0)).getUTCDate();
+  h+=`<span class="mo">${MN[mo-1].slice(0,3)}</span>`;
+  for(let k=1;k<=31;k++){const ds=`${m}-${String(k).padStart(2,'0')}`,d=DAY[ds];
+   if(k>n){h+='<i class="fut" style="visibility:hidden"></i>';continue}
+   if(!d){h+='<i class="fut"></i>';continue}
+   const st=!d.run?'':`background-image:linear-gradient(rgba(158,43,37,${shade(cnt(d))}),rgba(158,43,37,${shade(cnt(d))}))`;
+   h+=`<i data-d="${ds}" class="${d.run?'':'no'}${ds===S.d?' on':''}" style="${st}"></i>`}});
+ $('#cal').innerHTML=h;
+ $$('#cal i[data-d]').forEach(el=>{const d=DAY[el.dataset.d];
+  el.onmousemove=e=>{let t=long(d.d)+'\n';if(!d.run)t+='No capture ran this day';else{const r=real(d).filter(pass).length,w=d.ok.filter(i=>d.rep[i]&&pass(i)).length;t+=`${r} front page${r===1?'':'s'}${filt()?' ('+filt()+')':''}`+(w?`\n${w} more with the wrong date`:'')}tip(t,e.clientX,e.clientY)};
+  el.onmouseleave=untip;el.onclick=()=>{untip();go(d.d)}});
+ $('#key').innerHTML=`<span><i style="background-image:linear-gradient(rgba(158,43,37,.14),rgba(158,43,37,.14))"></i>${lo} pages or fewer</span><span><i style="background:#9E2B25"></i>${mx} pages (highest${filt()?' for '+esc(filt()):''})</span><span><i style="background-image:linear-gradient(rgba(158,43,37,.04),rgba(158,43,37,.04))"></i>no valid pages</span><span><i style="background:repeating-linear-gradient(135deg,rgba(34,33,30,.16) 0 3px,rgba(34,33,30,.05) 3px 6px),#FFFDF8"></i>no capture ran</span>`;
+}
+const filt=()=>[S.l?LANG[S.l]:'',S.c?cityName(S.c):''].filter(Boolean).join(', ');
+
+function chips(){
+ const d=DAY[S.d],r=d?real(d):[];
+ const cnt=f=>r.filter(i=>f(M.papers[i])).length;
+ const langs=Object.keys(LANG).filter(l=>M.papers.some(p=>p.l===l));
+ $('#langs').innerHTML='<span>Language</span>'+`<button class="chip${S.l?'':' on'}" data-l="">All</button>`+langs.map(l=>{const n=cnt(p=>p.l===l&&(!S.c||p.c===S.c));return `<button class="chip${S.l===l?' on':''}" data-l="${l}"${n||S.l===l?'':' disabled'}>${LANG[l]}<small>${n}</small></button>`}).join('');
+ const cities=[...new Set(M.papers.map(p=>p.c))].sort((a,b)=>M.papers.filter(p=>p.c===b).length-M.papers.filter(p=>p.c===a).length||a.localeCompare(b));
+ $('#cities').innerHTML='<span>City</span>'+`<button class="chip${S.c?'':' on'}" data-c="">All</button>`+cities.map(c=>{const n=cnt(p=>p.c===c&&(!S.l||p.l===S.l));return `<button class="chip${S.c===c?' on':''}" data-c="${esc(c)}"${n||S.c===c?'':' disabled'}>${esc(cityName(c))}<small>${n}</small></button>`}).join('');
+ $$('#langs .chip').forEach(b=>b.onclick=()=>{S.l=b.dataset.l;render()});
+ $$('#cities .chip').forEach(b=>b.onclick=()=>{S.c=b.dataset.c;render()});
+}
+
+function wdText(d,i,longForm){const r=d.rep[i];if(!r)return '';
+ return r[0]==='s'?(longForm?`Wrong date: this file is identical to the ${long(r[1])} capture, not the ${short(d.d)} edition.`:`Wrong date: same as ${short(r[1])}`)
+  :(longForm?`Wrong date: the publisher's filename is dated ${long(r[1])}, not ${short(d.d)}.`:`Wrong date: dated ${short(r[1])}`)}
+
+function day(){
+ const d=DAY[S.d];
+ const ix=M.days.findIndex(x=>x.d===S.d);$('#prev').disabled=ix<=0;$('#next').disabled=ix>=M.days.length-1;
+ if(!d.run){
+  $('#say').innerHTML=`<b>${long(d.d)}</b>: <b>no front pages</b> captured.`;
+  $('#gaps').innerHTML='The evening capture job stopped before fetching any papers, and we don\'t have a log explaining why. The morning retry only checks papers listed in the previous night\'s failure log, so it skipped this date.';
+  $('#wall').innerHTML='';return}
+ const r=real(d),show=d.ok.filter(pass),rs=show.filter(i=>!d.rep[i]),w=show.filter(i=>d.rep[i]);
+ const cities=new Set(rs.map(i=>M.papers[i].c).filter(c=>c!=='national'));
+ let s=`<b>${long(d.d)}</b>: <b>${num(rs.length)} front page${rs.length===1?'':'s'}</b>`;
+ if(filt())s+=` (${esc(filt())})`;
+ if(!S.c&&rs.length)s+=` across <b>${num(cities.size)} cit${cities.size===1?'y':'ies'}</b>`;
+ s+='.';
+ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ if(w.length&&rs.length)s+=` ${cap(num(w.length))} more ${w.length===1?'has':'have'} the wrong date (labelled below).`;
+ else if(w.length)s+=` ${w.length===1?'The only saved page has':'All '+num(w.length)+' saved pages have'} the wrong date (labelled below).`;
+ $('#say').innerHTML=s;
+ // papers we track that have no page this day
+ const miss=M.papers.map((_,i)=>i).filter(i=>pass(i)&&!d.ok.includes(i));
+ $('#gaps').innerHTML=miss.length?`<b>Missing on this date (${miss.length}):</b> `+miss.map(i=>esc(M.papers[i].n)).join(', ')+'.':'All tracked papers in this selection were captured.';
+ const card=i=>{const p=M.papers[i],wd=wdText(d,i);return `<button class="pg${wd?' wd':''}" data-i="${i}"><div class="im"><img loading="lazy" src="${thumb(d.d,p.s)}" alt="${esc(p.n)}, front page">${wd?`<span class="wdtag">${esc(wd)}</span>`:''}</div><b>${esc(p.n)}</b><span class="nn"${p.nn?` lang="${LTAG[p.l]||'ur'}"`:''}>${esc(p.nn||'')}</span><span class="ci">${esc(cityName(p.c))} · ${LANG[p.l]}</span></button>`};
+ $('#wall').innerHTML=show.length?[...rs,...w].map(card).join(''):`<p class="msg">No front pages for ${esc(filt())} on this date.</p>`;
+ $$('#wall .pg').forEach(b=>b.onclick=()=>open(M.papers[+b.dataset.i].s));
+}
+
+function render(){cal();chips();day();if(S.p)paper();state()}
+function go(ds){S.d=ds;render()}
+function step(k){const ix=M.days.findIndex(x=>x.d===S.d)+k;if(ix>=0&&ix<M.days.length)go(M.days[ix].d)}
+
+// one paper, large, with its days
+const pidx=s=>M.papers.findIndex(p=>p.s===s);
+function pdays(i){return M.days.filter(d=>d.run&&d.ok.includes(i)).map(d=>d.d)}
+function open(s){S.p=s;$('#ov').classList.add('on');document.body.style.overflow='hidden';paper();state()}
+function close(){S.p='';$('#ov').classList.remove('on');document.body.style.overflow='';$('#ov-l').innerHTML='';state()}
+function pstep(k){const i=pidx(S.p),ds=pdays(i),cur=S.d;let t=null;
+ if(k<0){for(const x of ds)if(x<cur)t=x}else{for(const x of ds)if(x>cur){t=x;break}}
+ if(t)go(t)}
+function paper(){
+ const i=pidx(S.p);if(i<0){close();return}
+ const p=M.papers[i],d=DAY[S.d],has=d.run&&d.ok.includes(i),ds=pdays(i);
+ $('#ov-n').textContent=p.n;$('#ov-nn').textContent=p.nn||'';$('#ov-nn').lang=LTAG[p.l]||'ur';
+ $('#ov-m').textContent=`${cityName(p.c)} · ${LANG[p.l]}`;$('#ov-d').textContent=long(S.d);
+ const wd=has?wdText(d,i,true):'';$('#ov-w').textContent=wd;$('#ov-w').classList.toggle('hide',!wd);
+ if(has){$('#ov-l').innerHTML=`<img src="${AK}archive/${S.d}/${p.s}.display.webp" alt="${esc(p.n)}, front page, ${long(S.d)}">`;
+  const im=$('#ov-l img');im.onerror=()=>{im.onerror=null;im.src=`${AK}archive/${S.d}/${p.s}.jpg`}}
+ else $('#ov-l').innerHTML=`<p class="none">${d.run?`${esc(p.n)} wasn't captured on this date.`:'No capture ran on this date.'}</p>`;
+ $('#ov-full').classList.toggle('hide',!has);$('#ov-full').href=`${AK}archive/${S.d}/${p.s}.jpg`;
+ $('#ov-wall').classList.toggle('hide',!d.run);$('#ov-wall').href=`${AK}wall/${S.d}/#${p.s}`;
+ $('#ov-ep').classList.toggle('hide',!p.ep);$('#ov-ep').href=p.ep||'#';
+ $('#ov-p').disabled=!ds.some(x=>x<S.d);$('#ov-q').disabled=!ds.some(x=>x>S.d);
+ // this paper, every day: same rows as the calendar above
+ const runs=M.days.filter(x=>x.run).length,wn=ds.filter(x=>DAY[x].rep[i]).length;
+ $('#ov-sn').textContent=`${ds.length-wn} captured out of ${runs} capture days${wn?` (${wn} with the wrong date)`:''}. Dark squares are valid captures, pale squares are misses, and red outlines mark wrong dates. Click any square to open that date.`;
+ const months=[...new Set(M.days.map(x=>x.d.slice(0,7)))];let h='';
+ months.forEach(m=>{h+=`<div style="font:500 10.5px var(--mono);color:var(--faint);margin:4px 0 1px">${MN[+m.slice(5)-1]}</div><div class="strip">`;
+  for(let k=1;k<=31;k++){const x=DAY[`${m}-${String(k).padStart(2,'0')}`];
+   if(!x){h+='<i class="fut"></i>';continue}
+   const ok=x.run&&x.ok.includes(i),w=ok&&x.rep[i];
+   const bg=!x.run?'repeating-linear-gradient(135deg,rgba(43,42,39,.14) 0 2px,rgba(43,42,39,.05) 2px 4px)':ok?(w?'rgba(158,43,37,.15);box-shadow:inset 0 0 0 1.5px #9E2B25':'#2B2A27'):'rgba(43,42,39,.10)';
+   h+=`<i data-d="${x.d}" class="${x.d===S.d?'on':''}" style="background:${bg}"></i>`}
+  h+='</div>'});
+ $('#ov-s').innerHTML=h;
+ $$('#ov-s i[data-d]').forEach(el=>{const x=DAY[el.dataset.d];el.onclick=()=>{untip();go(x.d)};
+  el.onmousemove=e=>tip(long(x.d)+'\n'+(!x.run?'No capture ran':x.ok.includes(i)?(x.rep[i]?wdText(x,i):'Captured'):'Not captured'),e.clientX,e.clientY);el.onmouseleave=untip});
+}
+
+(async()=>{
+ try{M=await fetch(API+'meta').then(r=>r.json());if(M.error)throw 0}catch(e){$('#say').textContent='Can\'t reach the search service right now.';return}
+ M.days.forEach(d=>{DAY[d.d]=d;if(d.run){const r={};Object.entries(d.rep).forEach(([k,v])=>r[+k]=v);d.rep=r}});
+ const withPages=M.papers.filter((_,i)=>M.days.some(d=>d.run&&d.ok.includes(i))).length,runs=M.days.filter(d=>d.run).length;
+ $('#sub').innerHTML=`Compare <b>${(M.pages-M.repeats).toLocaleString()} front pages</b> from <b>${withPages} newspapers</b> side by side, captured across ${runs} of the ${M.days.length} days between ${short(M.first)} and ${long(M.last).replace(/^\w+ /,'')}.`;
+ const Q=new URLSearchParams(location.search);
+ S.d=DAY[Q.get('d')]?Q.get('d'):[...M.days].reverse().find(d=>d.run&&real(d).length).d;
+ S.l=LANG[Q.get('l')]?Q.get('l'):'';S.c=M.papers.some(p=>p.c===Q.get('c'))?Q.get('c'):'';
+ const qp=Q.get('p');S.p=qp&&pidx(qp)>=0?qp:'';
+ render();if(S.p)open(S.p);
+ $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+ $('#rnd').onclick=()=>{const c=M.days.filter(d=>d.run&&d.d!==S.d&&real(d).some(pass));if(c.length)go(c[Math.floor(Math.random()*c.length)].d)};
+ $('#ov-x').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
+ $('#ov-p').onclick=()=>pstep(-1);$('#ov-q').onclick=()=>pstep(1);
+ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const ov=S.p&&$('#ov').classList.contains('on');
+  if(e.key==='Escape'&&ov)close();
+  else if(e.key==='ArrowLeft'){e.preventDefault();ov?pstep(-1):step(-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();ov?pstep(1):step(1)}});
+})();
+</script>
+</body></html>

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · Pakistani newspaper articles</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Iosevka+Charon:ital,wght@0,400;0,500;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<!--
+  semicolon explore page: newspaper articles from seven Pakistani news sites and BBC Urdu.
+  Counts are prepared in advance: articles per paper per month for every word and word pair.
+  The articles of a month come from a small lookup service at api/news/ .
+  The TV line comes from the TV page's service at api/ .
+  How it is built: explore-build/news/README.md
+-->
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Franklin;src:url(fonts/franklin-800.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:InterTight;src:url(fonts/intertight-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:InterTight;src:url(fonts/intertight-600.woff2) format("woff2");font-weight:600}
+/* colours and fonts from design-system/explore.html (Deep Chalk, Crisp Sharp). --mono is the label font: switch it here in one line */
+:root{--canvas:#E6DFCF;--card:#FFFDF8;--ink:#22211E;--irgb:34,33,30;--lal:#9E2B25;--marigold:#E3AC3B;--mrgb:227,172,59;
+--soft:rgba(34,33,30,.66);--faint:rgba(34,33,30,.48);--hair:rgba(34,33,30,.11);
+--t:Inter,"Helvetica Neue",Arial,sans-serif;--tt:InterTight,Inter,sans-serif;--ar:Archivo,Inter,sans-serif;
+--mono:"Iosevka Charon","Iosevka Aile",sans-serif;
+--ur:"Noto Naskh Arabic","Geeza Pro",serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font:400 14px/1.5 var(--t);-webkit-font-smoothing:antialiased}
+.top{max-width:1180px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;justify-content:space-between}
+.wm{font:800 30px/1 Franklin;font-style:italic;letter-spacing:-.022em;color:var(--lal);position:relative;display:inline-block;padding:0 .12em;text-decoration:none}
+.wm:before{content:"";position:absolute;left:-.04em;right:-.06em;top:26%;bottom:4%;background:linear-gradient(90deg,rgba(var(--mrgb),0) 0%,rgba(var(--mrgb),.92) 3%,rgba(var(--mrgb),.82) 55%,rgba(var(--mrgb),.95) 88%,rgba(var(--mrgb),0) 100%);transform:rotate(-.7deg)}
+.wm b{position:relative;font-weight:inherit}.wm i{font-style:normal}
+.top .tr{font:500 12px var(--mono);color:var(--faint)}.top .tr a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 28px 80px;display:grid;gap:16px}
+.c{background:var(--card);border:0;border-radius:3px;box-shadow:none;padding:20px 24px}
+.search-card{background:#F4DEAC}.search-card h1{color:#22211E}
+#res{background:#FFFDF8}
+#cl{background:#EFE1CC}
+h1{font:700 26px/1.1 var(--ar);font-stretch:88%;letter-spacing:-.015em;margin:0 0 4px;color:var(--lal)}
+.sub{font:500 14.5px/1.45 var(--tt);color:var(--soft);margin:0 0 14px}.sub b{color:var(--ink);font-weight:600}
+form{display:flex;gap:8px}
+#q{flex:1;font:500 18px var(--tt);padding:11px 14px;border:0;border-radius:2px;background:#FFFDF8;color:var(--ink);min-width:0}
+#q:focus{outline:2px solid #22211E}
+.btn{font:700 13.5px/1 var(--mono);border:0;background:#22211E;color:#FFFDF8;padding:0 18px;border-radius:2px;cursor:pointer}
+.btn:hover{background:#7E211C;color:#FDF8EF}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}.chips span{font:500 12px var(--mono);color:var(--faint);margin-right:2px}
+.chip{font:500 12.5px/1 var(--mono);border:0;background:rgba(34,33,30,.10);border-radius:2px;padding:6px 10px;cursor:pointer;color:#22211E}
+.chip .lg{width:14px;height:14px;margin-right:5px;vertical-align:-3px}.chip:hover,.chip.on{background:#22211E;color:#F4DEAC}
+.chip.u{font-family:var(--ur);font-size:14px;line-height:1.3;padding:4px 10px}
+.chip.tv{margin-left:auto;display:inline-flex;align-items:center;gap:7px}.chip.tv i{width:26px;height:14px;border-radius:2px;background:rgba(var(--irgb),.22);position:relative;display:inline-block}
+.chip.tv i:after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:1px;background:#FFFDF8;transition:left .15s}
+.chip.tv.on i{background:var(--marigold)}.chip.tv.on i:after{left:14px}.chip.tv[disabled]{opacity:.45;cursor:default;background:rgba(34,33,30,.10);color:#22211E}
+h2{font:650 16px/1.25 var(--ar);margin:0 0 2px}h2 em,.say em{font-style:normal;color:var(--lal)}em.u{font-family:var(--ur)}
+.note{font:400 12px/1.4 var(--mono);color:var(--faint);margin:0 0 10px}
+.say{font:500 19px/1.4 var(--tt);margin:0 0 16px;max-width:62ch}.say b{font-weight:600}
+.two{display:grid;grid-template-columns:1.55fr 1fr;gap:34px;align-items:start}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:500 12.5px var(--tt);min-height:18px;margin-bottom:2px}.legend i{display:inline-block;width:14px;height:3px;border-radius:1px;vertical-align:middle;margin-right:6px}
+#main{width:100%;display:block;cursor:pointer;user-select:none}
+#main text{font:500 11px var(--mono);fill:rgba(34,33,30,.55)}#main text.pk{fill:#22211E;font-weight:700}#main text.l{fill:#9E2B25}#main text.r{fill:#6d6b66}
+.bars{display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:3px;align-items:center;font-size:13px}
+.bars>*{cursor:pointer}.bars .nm{font-weight:500;white-space:nowrap}.bars .v{font:500 12px var(--mono);font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}
+.bars .b{height:14px;background:rgba(var(--irgb),.07);border-radius:1px;overflow:hidden}.bars .b i{display:block;height:100%;background:rgba(158,43,37,.45);border-radius:1px}
+.bars .on.nm{font-weight:700;color:var(--lal)}.bars .on.b i{background:var(--lal)}.bars .on.v{color:var(--lal);font-weight:700}
+.bars .off{font:400 12px/1.4 var(--mono);color:var(--faint);cursor:default}
+.clipbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.list{display:grid}
+.it{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;padding:13px 0;border-top:1px solid var(--hair)}
+.it:first-child{border-top:0}
+.it .src{font:400 12px/1.4 var(--mono);color:var(--faint);display:flex;gap:6px;align-items:center}
+.it .ti{font:600 14.5px/1.3 var(--tt);margin:2px 0 3px}.it .qt{font-size:13px;line-height:1.5;color:var(--soft);max-width:82ch}
+.it .ti.u,.it .qt.u{font-family:var(--ur);direction:rtl;text-align:right;max-width:none}.it .ti.u{font-size:16px;line-height:1.6;font-weight:600}.it .qt.u{font-size:14.5px;line-height:1.9}
+.it .go{font:500 12.5px/1 var(--mono);color:#22211E;white-space:nowrap;border:0;background:rgba(34,33,30,.10);border-radius:2px;padding:7px 10px;align-self:center;text-decoration:none}
+.it .go:hover{background:#22211E;color:#F4DEAC}
+.it .hd{font:italic 400 11.5px var(--mono);color:var(--faint)}
+mark{background:rgba(var(--mrgb),.5);color:var(--ink);padding:0 1px;border-radius:2px}
+.msg{color:var(--soft);font:500 14px var(--tt);padding:8px 0}
+.foot{font-size:12px;color:var(--faint);max-width:90ch}.foot a{color:inherit}
+#tt{position:fixed;z-index:90;background:#1F1D1B;color:#F4EFE6;font:12.5px/1.45 var(--t);padding:7px 10px;border-radius:3px;display:none;pointer-events:none;white-space:pre-line;max-width:340px}
+.hide{display:none!important}
+.lg{width:16px;height:16px;border-radius:2px;vertical-align:-3px;margin-right:6px;object-fit:cover;border:1px solid var(--hair)}
+.src .lg{width:14px;height:14px;margin:0}
+@media (max-width:900px){.two{grid-template-columns:1fr}.chip.tv{margin-left:0}}
+</style><meta name="robots" content="noindex,nofollow">
+</head><body>
+<header class="top"><a class="wm" href="index.html"><b>semicolon<i>;</i></b></a><span class="tr">Explore / Newspaper articles · <a href="sheet.html?d=newspaper-articles">about this data</a></span></header><script src="site.js"></script>
+<div class="wrap">
+  <section class="c search-card">
+    <h1 id="h1">Search Pakistani newspaper articles</h1>
+    <p class="sub" id="sub">Search news articles in English or Urdu.</p>
+    <form id="f"><input id="q" autocomplete="off" spellcheck="false" placeholder="inflation, IMF, مہنگائی"><button class="btn">Search</button></form>
+    <div class="chips" id="presets"><span>Try</span></div>
+  </section>
+
+  <section class="c hide" id="res">
+    <p class="say" id="say"></p>
+    <div class="two">
+      <div><h2 id="t-h">Over time</h2><p class="note" id="t-n"></p><div class="legend" id="legend"></div><svg id="main" height="200"></svg></div>
+      <div><h2>Which papers</h2><p class="note" id="b-n">Share of each paper's articles mentioning the term across the years we have for it. Click a paper to track it over time.</p><div class="bars" id="bars"></div></div>
+    </div>
+  </section>
+
+  <section class="c" id="cl">
+    <h2 id="cl-h"></h2><p class="note" id="cl-n"></p>
+    <div class="clipbar hide" id="cl-ch"></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <p class="foot" id="foot">We count matching articles rather than total mentions, so an article counts once no matter how many times the term appears. Each line shows the monthly share of articles in that language (three-month average), with English terms searched across English papers and Urdu terms across Urdu papers. A paper is included in a month once we have at least 300 of its articles in that language, and months with fewer than 1,000 articles overall are left blank. Duplicate copies of an article are counted once. Outlet coverage varies over time: Dawn is missing from April 2018 to January 2025, and Geo ends in May 2022. <a href="sheet.html?d=newspaper-articles">See the data sheet for known gaps.</a></p>
+</div>
+<div id="tt"></div>
+<script>
+const API='https://api.semicolon.pk/news/',TVAPI='https://api.semicolon.pk/',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],tt=$('#tt');
+const COL=['#9E2B25','#2B2A27','#C98A12'],TVCOL='#8a8780',AR=/[؀-ۿ]/;
+const LET='ء-غف-يٮٯٱ-ۓەۺ-ۿ';
+const PRESETS=['inflation','load shedding','IMF','flood','dengue','establishment','مہنگائی','سیلاب','دہشت گردی'];
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MNL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MINP=300,MINALL=1000,MINBAR=5000;   // a paper counts in a month from 300 articles in the language; a month is drawn from 1,000 in all; a bar needs 5,000
+let M=null,TV=null,S={terms:[],series:[],m:null,p:'',tv:false};
+const mon=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4),monL=m=>MNL[+m.slice(5)-1]+' '+m.slice(0,4);
+const day=d=>{if(!d)return 'no date';const [y,m,dd]=d.split('-');return (+dd)+' '+MN[+m-1]+' '+y};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ta=document.createElement('textarea'),dec=s=>{ta.innerHTML=String(s||'').replace(/</g,'&lt;');return ta.value};   // headlines carry entities like &#039;
+const pname=p=>M.names[M.papers.indexOf(p)]||p;
+const ico=p=>`<img class="lg" src="img/newspaper-articles/ico-${p}.png" alt="">`;
+function rate(x,unit){if(x==null)return '';const per=unit||(x>=.01?100:1000),v=x*per;return (v>=10?Math.round(v):v>=1?v.toFixed(1).replace(/\.0$/,''):v>0?v.toFixed(1):'0')+' in '+per.toLocaleString()}
+function tip(t,x,y){tt.textContent=t;tt.style.display='block';tt.style.left=Math.max(8,Math.min(x+14,innerWidth-tt.offsetWidth-8))+'px';tt.style.top=(y+16)+'px'}
+const J=u=>fetch(API+u).then(r=>r.json()),JT=u=>fetch(TVAPI+u).then(r=>r.json());
+const tag=s=>`<em class="${s.ur?'u':''}">${esc(s.q)}</em>`;
+function state(){const u=new URL(location);['q','m','p','tv'].forEach(k=>u.searchParams.delete(k));if(S.terms.length)u.searchParams.set('q',S.terms.join(', '));if(S.m)u.searchParams.set('m',S.m);if(S.p)u.searchParams.set('p',S.p);if(S.tv)u.searchParams.set('tv','1');history.replaceState(null,'',u)}
+
+// per term: grid[paper][month] articles that use it; den[paper][month] articles in its language; use[paper][month] whether that paper counts that month
+function build(r){
+ const P=M.papers.length,N=M.months.length,den=r.ur?M.ur:M.en;
+ const g=M.papers.map(()=>M.months.map(()=>0));(r.pts||[]).forEach(x=>{const [p,m,n]=x.split('.').map(Number);g[p][m]=n});
+ const use=den.map(row=>row.map(d=>d>=MINP));
+ const n=M.months.map((_,i)=>g.reduce((a,row,p)=>a+(use[p][i]?row[i]:0),0)),d=M.months.map((_,i)=>den.reduce((a,row,p)=>a+(use[p][i]?row[i]:0),0));
+ return {q:r.q,ur:r.ur,grid:g,den,use,n,d,line:smooth(n,d,MINALL),none:!(r.pts||[]).length,toolong:r.toolong};
+}
+// three-month smoothing, 1-2-1, over months that hold enough data; a thin month stays blank
+function smooth(n,d,min){return n.map((_,i)=>{if(d[i]<min)return null;let a=0,b=0;[[-1,1],[0,2],[1,1]].forEach(([k,w])=>{const j=i+k;if(j>=0&&j<n.length&&d[j]>=min){a+=w*n[j];b+=w*d[j]}});return b?a/b:null})}
+function peak(line){let b=-1,bi=null;line.forEach((v,i)=>{if(v!=null&&v>b){b=v;bi=i}});return bi==null?null:M.months[bi]}
+function nice(v){const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+
+async function search(raw,keep){
+ const terms=raw.split(',').map(s=>s.trim()).filter(Boolean).slice(0,3);if(!terms.length)return wall();
+ $('#q').value=terms.join(', ');
+ const rs=await Promise.all(terms.map(t=>J('term?q='+encodeURIComponent(t))));
+ S.terms=rs.map(r=>r.q);S.series=rs.map(build);S.tvs=null;
+ if(!keep){S.p='';S.m=peak(S.series[0].line)}
+ if(S.tv&&S.terms.length===1)await loadTV();
+ draw();list();state();tvChip();
+ $$('#presets .chip[data-q]').forEach(c=>c.classList.toggle('on',S.terms.includes(c.dataset.q)));
+}
+
+// TV news, the same word: minutes of airtime per month in which it is said, out of all minutes transcribed that month
+async function loadTV(){
+ S.tvs=null;if(S.terms.length!==1)return;
+ try{if(!TV)TV=await JT('meta');const r=await JT('term?q='+encodeURIComponent(S.terms[0]));
+  const mOf=w=>{const d=new Date(w+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+3);return d.toISOString().slice(0,7)};   // a week belongs to the month of its Thursday
+  const wm=TV.weeks.map(mOf),months=[...new Set(wm)],num={},den={},nw={};
+  TV.weeks.forEach((w,i)=>{const m=wm[i],d=TV.denom.reduce((a,row)=>a+row[i],0);den[m]=(den[m]||0)+d;if(d>0)nw[m]=(nw[m]||0)+1});
+  (r.pts||[]).forEach(x=>{const [c,w,n]=x.split('.').map(Number);num[wm[w]]=(num[wm[w]]||0)+n});
+  const ok=m=>(nw[m]||0)>=3&&(den[m]||0)>=60000;   // a TV month is drawn only with three weeks and 60,000 minutes of airtime
+  S.tvs={q:r.q,months:months.filter(ok),v:Object.fromEntries(months.filter(ok).map(m=>[m,(num[m]||0)/den[m]])),num,den,none:!(r.pts||[]).length};
+ }catch(e){S.tvs={error:1}}
+}
+function tvChip(){const c=$('#tvsw');if(!c)return;const one=S.terms.length<=1;c.disabled=!one;c.classList.toggle('on',S.tv&&one);c.title=one?'':'Works with one word at a time'}
+
+function draw(){
+ const s0=S.series[0],pi=S.p?M.papers.indexOf(S.p):-1;$('#res').classList.remove('hide');
+ const lang=s0.ur?'Urdu':'English';
+ // the bars: each paper's share over the months it counts
+ const pv=M.papers.map((p,k)=>{let n=0,d=0;M.months.forEach((_,i)=>{if(s0.use[k][i]){n+=s0.grid[k][i];d+=s0.den[k][i]}});return {k,p,n,d,v:d?n/d:0}}).filter(x=>x.d>=MINBAR).sort((a,b)=>b.v-a.v);
+ const N0=s0.n.reduce((a,b)=>a+b,0),D0=s0.d.reduce((a,b)=>a+b,0),pm=peak(s0.line);
+ if(s0.none)$('#say').innerHTML=s0.toolong?`${tag(s0)} is longer than two words. Trends only cover one- or two-word searches.`:`${tag(s0)} appears in fewer than ${M.min} articles, too few to chart. Check the spelling, or try searching in ${s0.ur?'English':'Urdu'}.`;
+ else $('#say').innerHTML=`${tag(s0)} appears in <b>${N0.toLocaleString()} articles</b> (about <b>${rate(N0/D0)}</b> ${lang} articles)`+(pv.length?`, most often in <b>${esc(M.names[pv[0].k])}</b>. `:'. ')+(pm?`Coverage peaked in <b>${monL(pm)}</b>.`:'');
+ const tvOn=S.tv&&S.tvs&&!S.tvs.error&&S.terms.length===1;
+ // the window of months to show: all months, or only the TV months when TV is on
+ let idx=M.months.map((_,i)=>i);
+ if(tvOn){const set=new Set(S.tvs.months);idx=idx.filter(i=>set.has(M.months[i]))}
+ const N=idx.length;
+ let lines=[];
+ if(S.series.length>1)lines=S.series.map((s,k)=>({name:s.q,col:COL[k],pts:s.line,wd:k?1.8:2.4,raw:i=>[s.n[i],s.d[i],s.ur]}));
+ else{
+  const raw=tvOn;   // with TV, both lines are plain months, not smoothed
+  if(pi>=0){const den=s0.den[pi],g=s0.grid[pi],ln=raw?g.map((v,i)=>den[i]>=MINP?v/den[i]:null):smooth(g,den.map(d=>d>=MINP?d:0),MINP);lines.push({name:M.names[pi],col:COL[0],pts:ln,wd:2.4,raw:i=>[g[i],den[i],s0.ur],p:pi})}
+  const all=raw?s0.n.map((v,i)=>s0.d[i]>=MINALL?v/s0.d[i]:null):s0.line;
+  lines.push({name:'All papers',col:pi>=0?'rgba(43,42,39,.38)':COL[0],pts:all,wd:pi>=0?1.6:2.4,raw:i=>[s0.n[i],s0.d[i],s0.ur]});
+ }
+ let tvl=null;if(tvOn)tvl={name:'TV news',col:TVCOL,pts:M.months.map(m=>S.tvs.v[m]??null)};
+ $('#t-h').innerHTML=S.series.length>1?'Monthly share of articles by term':`Monthly share of articles mentioning ${tag(s0)}`;
+ $('#t-n').textContent=tvOn?`Monthly figures from ${mon(M.months[idx[0]])} to ${mon(M.months[idx[N-1]])}, where TV news overlaps. Red (left axis) is newspaper article share; grey (right axis) is TV airtime share. The two scales differ, so compare timing and shape rather than height. Click a month to see its articles.`
+  :'Monthly share of articles (three-month average). Click a month to see its articles.';
+ $('#legend').innerHTML=(lines.length>1||tvl)?[...lines,...(tvl?[tvl]:[])].map(l=>`<span><i style="background:${l.col}"></i>${esc(l.name)}${l===tvl&&!s0.ur?' (translated from Urdu)':''}</span>`).join(''):'';
+ const svg=$('#main'),W=svg.clientWidth||640,H=200,L=tvOn?8:6,R=tvOn?8:6,T=20,B=22;
+ const vis=a=>idx.map(i=>a[i]).filter(v=>v!=null);
+ const mx=Math.max(1e-6,...lines.flatMap(l=>vis(l.pts))),st=nice(mx/2.2),top=Math.max(mx*1.18,st*1.04),unit=top>=.02?100:1000;
+ const X=k=>L+(W-L-R)*(k+.5)/N,y=v=>T+(H-T-B)*(1-v/top);
+ let h='';
+ [0,1,2].forEach(k=>{const v=st*k;if(v>top)return;h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(43,42,39,${k?.09:.3})"/>`;if(k)h+=`<text class="${tvOn?'l':''}" x="${L+2}" y="${y(v)-4}">${rate(v,unit)} articles</text>`});
+ let yt=null;
+ if(tvl){const tm=Math.max(1e-6,...vis(tvl.pts)),ts=nice(tm/2.2),ttop=Math.max(tm*1.18,ts*1.04),tu=ttop>=.02?100:1000;yt=v=>T+(H-T-B)*(1-v/ttop);
+  [1,2].forEach(k=>{const v=ts*k;if(v>ttop)return;h+=`<text class="r" x="${W-R-2}" y="${yt(v)-4}" text-anchor="end">${rate(v,tu)} TV minutes</text><line x1="${W-R-30}" x2="${W-R}" y1="${yt(v)}" y2="${yt(v)}" stroke="rgba(43,42,39,.25)" stroke-dasharray="2 3"/>`})}
+ // year or month labels
+ const span=N>60?(N>200?60:24):(N>24?6:3);
+ idx.forEach((i,k)=>{const m=M.months[i],mo=+m.slice(5)-1,yr=+m.slice(0,4);if(N>36?(mo===0&&yr%(span/12)===0):(mo%span===0))h+=`<line x1="${X(k)}" x2="${X(k)}" y1="${H-B}" y2="${H-B+4}" stroke="rgba(43,42,39,.3)"/><text x="${X(k)}" y="${H-5}" text-anchor="middle">${N>36?yr:mon(m)}</text>`});
+ if(S.m){const k=idx.indexOf(M.months.indexOf(S.m));if(k>=0)h+=`<rect x="${X(k)-Math.max(3,(W-L-R)/N/2)}" y="${T}" width="${Math.max(6,(W-L-R)/N)}" height="${H-T-B}" rx="2" fill="rgba(224,169,60,.45)"/>`}
+ const path=(pts,yy)=>{let d='',pen=false;idx.forEach((i,k)=>{const v=pts[i];if(v==null){pen=false;return}d+=(pen?'L':'M')+X(k).toFixed(1)+' '+yy(v).toFixed(1);pen=true});return d};
+ // a lone month between blanks gets a dot, so it is not lost
+ const dots=(pts,yy,col)=>idx.map((i,k)=>{const v=pts[i];if(v==null)return '';const a=k>0?pts[idx[k-1]]:null,b=k<N-1?pts[idx[k+1]]:null;return a==null&&b==null?`<circle cx="${X(k)}" cy="${yy(v)}" r="1.8" fill="${col}"/>`:''}).join('');
+ if(tvl)h+=`<path d="${path(tvl.pts,yt)}" fill="none" stroke="${tvl.col}" stroke-width="2" stroke-dasharray="5 3" stroke-linejoin="round"/>`+dots(tvl.pts,yt,tvl.col);
+ [...lines].reverse().forEach(l=>{h+=`<path d="${path(l.pts,y)}" fill="none" stroke="${l.col}" stroke-width="${l.wd}" stroke-linejoin="round" stroke-linecap="round"/>`+dots(l.pts,y,l.col)});
+ const l0=lines[0];let pk=null,bv=-1;idx.forEach(i=>{const v=l0.pts[i];if(v!=null&&v>bv){bv=v;pk=i}});
+ if(pk!=null){const k=idx.indexOf(pk),px=X(k),py=y(l0.pts[pk]);h+=`<circle cx="${px}" cy="${py}" r="4" fill="${l0.col}"/><text class="pk" x="${px>W*.75?px-8:px+8}" y="${Math.max(12,py-6)}" text-anchor="${px>W*.75?'end':'start'}">peak: ${mon(M.months[pk])}</text>`}
+ h+=`<line id="gd" y1="${T}" y2="${H-B}" stroke="rgba(43,42,39,.35)" stroke-dasharray="3 3" style="display:none"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;
+ const at=e=>{const r=svg.getBoundingClientRect();return Math.max(0,Math.min(N-1,Math.floor(((e.clientX-r.left)/r.width*W-L)/(W-L-R)*N)))};
+ const who=i=>{const s=S.series[0],ps=M.papers.filter((_,p)=>s.use[p][i]).map(pname);return ps.length?'Papers counted: '+ps.join(', '):''};
+ svg.onmousemove=e=>{const k=at(e),i=idx[k],g=svg.querySelector('#gd');g.setAttribute('x1',X(k));g.setAttribute('x2',X(k));g.style.display='';
+  let t=monL(M.months[i])+'\n'+lines.map(l=>{const [n,d,ur]=l.raw(i),min=l.p!=null?MINP:MINALL;return `${l.name}: ${d<min?'too few articles':n.toLocaleString()+' of '+d.toLocaleString()+' '+(ur?'Urdu':'English')+' articles'}`}).join('\n');
+  if(tvl){const m=M.months[i];t+=`\nTV news: ${S.tvs.v[m]==null?'no data':(S.tvs.num[m]||0).toLocaleString()+' of '+S.tvs.den[m].toLocaleString()+' minutes'}`}
+  if(S.series.length===1&&pi<0){const w=who(i);if(w)t+='\n'+w}
+  tip(t,e.clientX,e.clientY)};
+ svg.onmouseleave=()=>{tt.style.display='none';svg.querySelector('#gd').style.display='none'};
+ svg.onclick=e=>{S.m=M.months[idx[at(e)]];draw();list();state()};
+ // papers as bars
+ const bm=Math.max(1e-9,...pv.map(x=>x.v)),miss=M.papers.filter((p,k)=>!pv.some(x=>x.k===k)).map(pname);
+ $('#bars').innerHTML=pv.map(x=>{const on=x.k===pi?' on':'';return `<span class="nm${on}" data-c="${x.p}">${ico(x.p)}${esc(M.names[x.k])}</span><span class="b${on}" data-c="${x.p}"><i style="width:${(100*x.v/bm).toFixed(1)}%"></i></span><span class="v${on}" data-c="${x.p}">${rate(x.v,bm>=.01?100:1000)}</span>`}).join('')+(miss.length?`<span class="off" style="grid-column:1/-1;font-size:12px;margin-top:6px">Excluded (too few ${lang} articles): ${esc(miss.join(', '))}.</span>`:'');
+ $$('#bars>[data-c]').forEach(el=>el.onclick=()=>{const p=el.dataset.c;S.p=S.p===p?'':p;draw();list();state()});
+}
+
+function hl(txt,q,ur){let html=esc(txt||'');if(!q)return html;const parts=q.split(' ').map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ const re=ur?new RegExp(`(^|[^${LET}])(${parts.join(`[^${LET}]+`)})(?![${LET}])`,'g'):new RegExp(`(^|[^a-z0-9])(${parts.join('[^a-z0-9]+')})(?![a-z0-9])`,'gi');
+ return html.replace(re,(m,a,b)=>a+'<mark>'+b+'</mark>')}
+function item(a,q,ur){
+ const hu=AR.test(a.hl),su=AR.test(a.sn||'');
+ return `<div class="it"><div><div class="src">${ico(a.p)}${esc(pname(a.p))} · ${esc(day(a.d))}</div><div class="ti${hu?' u':''}">${hl(dec(a.hl),q,ur)||'<span class="hd">No headline</span>'}</div>${a.sn!=null?`<div class="qt${su?' u':''}">${a.inhl?'<span class="hd">In headline only. Opening lines: </span>':''}${hl(a.sn,q,ur)}</div>`:''}</div><a class="go" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Read at ${esc(pname(a.p))} ↗</a></div>`;
+}
+let seqL=0;
+async function list(){
+ const s0=S.series[0],q=S.terms[0];
+ if(!q||!S.m){$('#cl-h').textContent='';$('#cl-n').textContent='';$('#list').innerHTML='<p class="msg">No month to show.</p>';$('#cl-ch').classList.add('hide');return}
+ const seq=++seqL,mi=M.months.indexOf(S.m);
+ $('#cl-h').innerHTML=`Articles from ${monL(S.m)} mentioning ${tag(s0)}`;$('#cl-n').textContent='Searching…';
+ const ps=M.papers.filter((p,k)=>s0.use[k][mi]);
+ $('#cl-ch').classList.remove('hide');$('#cl-ch').innerHTML=`<button class="chip${S.p?'':' on'}" data-c="">All papers</button>`+ps.map(p=>`<button class="chip${S.p===p?' on':''}" data-c="${p}">${ico(p)}${esc(pname(p))}</button>`).join('');
+ $$('#cl-ch .chip').forEach(b=>b.onclick=()=>{S.p=b.dataset.c;draw();list();state()});
+ let r;try{r=await J(`articles?q=${encodeURIComponent(q)}&m=${S.m}&p=${S.p&&ps.includes(S.p)?S.p:''}`)}catch(e){r={error:1}}
+ if(seq!==seqL)return;
+ if(r.error||!r.items){$('#cl-n').textContent='';$('#list').innerHTML='<p class="msg">Search didn\'t respond. Try again in a moment.</p>';return}
+ $('#cl-n').textContent=r.total?`Showing ${r.items.length} random articles out of ${r.total.toLocaleString()}. Links open on the publisher's site in a new tab; older links may be broken.`:'';
+ const who=S.p&&ps.includes(S.p)?pname(S.p):'any included paper';
+ $('#list').innerHTML=r.items.length?r.items.map(a=>item(a,q,s0.ur)).join(''):`<p class="msg">No matching articles from ${esc(who)} in ${monL(S.m)}.</p>`;
+}
+function wall(){
+ S={terms:[],series:[],m:null,p:'',tv:S.tv};$('#res').classList.add('hide');$('#cl-ch').classList.add('hide');state();tvChip();
+ $$('#presets .chip[data-q]').forEach(c=>c.classList.remove('on'));
+ const pick=[...M.wall].sort(()=>Math.random()-.5).slice(0,12);
+ $('#cl-h').innerHTML='12 random articles <button class="chip" id="shuf" style="margin-left:8px;vertical-align:2px">Shuffle</button>';$('#cl-n').textContent="Links open on the publisher's site in a new tab.";
+ $('#list').innerHTML=pick.map(w=>item({id:w[0],p:w[1],d:w[2],hl:w[3],url:w[4],sn:null},'',false)).join('');$('#shuf').onclick=wall;
+}
+
+(async()=>{
+ try{M=await J('meta')}catch(e){$('#list').innerHTML='<p class="msg">Can\'t reach the search service right now.</p>';return}
+ const tot=M.stats.kept;
+ $('#h1').textContent=`Search ${(tot/1e6).toFixed(1)} million newspaper articles`;
+ $('#sub').innerHTML=`Search <b>${tot.toLocaleString()} articles</b> from <b>seven Pakistani news sites and BBC Urdu</b> (1999 to 2026), in English or Urdu. Separate up to three terms with commas to compare them.`;
+ $('#presets').insertAdjacentHTML('beforeend',PRESETS.map(p=>`<button type="button" class="chip${AR.test(p)?' u':''}" data-q="${p.toLowerCase()}">${p}</button>`).join('')+`<button type="button" class="chip tv" id="tvsw"><i></i>Also show TV news</button>`);
+ $$('#presets .chip[data-q]').forEach(c=>c.onclick=()=>search(c.dataset.q));
+ $('#tvsw').onclick=async()=>{if($('#tvsw').disabled)return;S.tv=!S.tv;tvChip();if(S.terms.length){if(S.tv&&!S.tvs)await loadTV();draw();state()}};
+ $('#f').onsubmit=e=>{e.preventDefault();search($('#q').value)};
+ const Q=new URLSearchParams(location.search);S.tv=Q.get('tv')==='1';tvChip();
+ if(Q.get('q')){S.m=Q.get('m');S.p=Q.get('p')||'';await search(Q.get('q'),!!Q.get('m'))}else wall();
+ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.series.length)draw()},150)});
+})();
+</script>
+</body></html>

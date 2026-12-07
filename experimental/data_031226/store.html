@@ -1,0 +1,373 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="home-samples/"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The data pipeline · semicolon</title><link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="stylesheet" href="common.css">
+<style>
+:root{--hair:rgba(var(--irgb),.13);--ur:"Geeza Pro","Noto Naskh Arabic",serif;--bh:132px}
+.wrap{max-width:1340px;padding:26px 16px 80px}
+@media(min-width:900px){.wrap{padding:26px 28px 80px}}
+.wm{font-size:28px}
+h1{font:700 34px/1.08 Archivo,Inter,sans-serif;font-stretch:88%;letter-spacing:-.015em;color:var(--lal);margin:28px 0 6px}
+.lede{margin:0 0 22px;font-size:16px;color:var(--soft);max-width:860px}
+.lede b{color:var(--ink);font-weight:600}
+.list{display:grid;gap:14px}
+
+/* ---------- the strip: one medium ---------- */
+.strip{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:20px 24px;min-width:0;display:grid;align-content:start;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.strip{grid-template-columns:252px minmax(0,1fr);gap:26px}}
+
+/* left block: object, name, three stats, sheet links */
+.head{min-width:0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 16px;align-content:start}
+.head>*{grid-column:2}
+.objw{grid-column:1;grid-row:1/span 4;height:84px;display:flex;align-items:flex-end}
+@media(min-width:1100px){.head{grid-template-columns:minmax(0,1fr);border-right:1px solid var(--hair);padding-right:22px}.head>*{grid-column:1}.objw{grid-row:auto;margin-bottom:10px}}
+/* every object has a fixed height in pixels: a percentage height is not honoured by every browser */
+.obj{height:84px;width:auto;max-width:100%;object-fit:contain;display:block;flex:none}
+.marks{display:flex;align-items:center;gap:12px;height:84px;width:auto}
+.marks svg{display:block;flex:none;width:34px;height:34px}
+.covers{display:flex;align-items:flex-end;height:84px;width:auto}
+.covers img{display:block;height:78px;width:auto;flex:none;margin-right:-10px;border-radius:1px 2px 2px 1px;box-shadow:0 4px 9px rgba(34,33,30,.2),0 1px 2px rgba(34,33,30,.2)}
+.covers img:nth-child(2){height:84px}.covers img:nth-child(3){height:74px}
+@media(max-width:1099px){.covers img{height:52px;margin-right:-8px}.covers img:nth-child(2){height:56px}.covers img:nth-child(3){height:49px}.marks{gap:8px}.marks svg{width:26px;height:26px}}
+.plat{display:block;height:78%;aspect-ratio:300/150;overflow:hidden}.plat img{width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block}
+.stack{position:relative;display:block;width:96px;height:84px;flex:none}
+.stack img{position:absolute;bottom:0;width:56px;height:78px;object-fit:cover;object-position:50% 0;border:1px solid var(--hair);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.stack img:nth-child(1){left:0;transform:rotate(-7deg)}.stack img:nth-child(2){left:16px;transform:rotate(3deg)}.stack img:nth-child(3){left:32px;bottom:2px;transform:rotate(-1deg)}
+.head h2{margin:0;display:flex;align-items:center;gap:8px;font:700 22px/1.1 Archivo,Inter,sans-serif;font-stretch:90%;letter-spacing:-.01em}
+.head h2 svg{flex:none}
+.stats{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0}
+.stats li{font-size:14.5px;line-height:1.5;color:var(--soft)}
+.stats b{font:700 17px/1.3 Archivo,Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:5px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.links{gap:5px}.links a{font-size:12.5px;font-weight:600;text-decoration:none;padding:3px 10px;border:1px solid rgba(var(--irgb),.25);border-radius:999px;white-space:nowrap}
+.links a:hover{border-color:var(--ink)}
+
+/* the four steps */
+.path{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+@media(min-width:900px){.path{grid-template-columns:minmax(0,1fr) 22px minmax(0,1.2fr) 22px minmax(0,1.1fr) 22px minmax(0,.7fr);gap:0;align-items:start}}
+.ar{display:none}
+@media(min-width:900px){.ar{display:flex;justify-content:center;color:var(--faint);font-size:16px;padding-top:calc(44px + var(--bh)/2 - 12px)}.ar:after{content:"\2192"}}
+.st{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"sh" "bx" "cp" "fl"}
+.sh{grid-area:sh;height:44px;font-size:13px;line-height:1.3;color:var(--faint)}
+.sh b{display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:600;font-size:14px;margin-bottom:1px}
+.sh i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ink);color:#fff;font-size:10.5px;font-weight:600;flex:none}
+.sh span{display:block;padding-left:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box{grid-area:bx;height:var(--bh);border-radius:10px;overflow:hidden;position:relative;display:block;min-width:0}
+.cap{grid-area:cp;margin-top:9px;font-size:13px;line-height:1.4;min-height:calc(13px*1.4*3)}
+.cap .nm{font-weight:500}
+.cap .rw{color:var(--faint);font-variant-numeric:tabular-nums}
+.cap.no .nm{color:var(--faint);font-weight:400}
+.more{font:inherit;color:var(--soft);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(var(--irgb),.3);text-underline-offset:2px}
+.more:hover{color:var(--ink)}
+
+/* box kinds */
+.pic{background:#e7e4dd;outline:1px solid var(--hair);outline-offset:-1px}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.away{border:1px dashed rgba(var(--irgb),.24);display:flex;flex-direction:column;justify-content:center;gap:9px;padding:12px 14px}
+.away img{width:76px;height:50px;object-fit:cover;border-radius:5px;opacity:.5;filter:saturate(.4)}
+.away span{font-size:13px;line-height:1.35;color:var(--soft)}
+.txt{background:#F7F5F0;padding:11px 13px;font-size:13px;line-height:1.42;text-decoration:none}
+.txt:after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(rgba(247,245,240,0),#F7F5F0)}
+a.txt:hover{outline:1px solid rgba(var(--irgb),.3)}
+.txt .mt{font-size:11.5px;color:var(--faint);margin-bottom:3px}
+.txt .hl{font-weight:600;margin-bottom:2px}
+.txt .ur{font:16px/1.7 var(--ur);direction:rtl;text-align:right}
+.txt .turn{margin-bottom:6px}.txt .turn b{font-weight:600}
+.txt table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+.txt td{padding:4px 5px 4px 0;border-top:1px solid var(--hair);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txt tr:first-child td{border-top:0}
+.txt td.n{text-align:right;font-weight:600;padding-right:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;padding:1px}
+.chips i,.chips a,.chips button{text-decoration:none;font:500 12.5px/1.2 Inter,sans-serif;font-style:normal;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid rgba(var(--irgb),.22);white-space:nowrap;color:var(--ink)}
+.chips button{color:var(--soft);border-style:dashed;cursor:pointer}
+.chips button:hover,.chips button[aria-expanded=true]{color:var(--ink);border-color:var(--ink)}
+.more[aria-expanded=true]{color:var(--ink);text-decoration-color:var(--ink)}
+.chips i,.chips a{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* the empty state: a faint table outline that will fill */
+.empty{border:1px dashed rgba(var(--irgb),.17);padding:16px 14px;display:flex;flex-direction:column;gap:9px}
+.empty u{display:block;height:7px;border-radius:4px;background:rgba(var(--irgb),.05);text-decoration:none}
+.empty u:nth-child(1){width:70%;background:rgba(var(--irgb),.08)}
+.empty u:nth-child(3){width:86%}.empty u:nth-child(4){width:62%}
+
+/* the full list, opened by "and N more" */
+.full{grid-area:fl;display:none;list-style:none;margin:4px 0 0;padding:0;font-size:12.5px}
+.st.open .full{display:block}
+.full li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-top:1px solid var(--hair)}
+.full li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.full li em{font-style:normal;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* phone: each step is a row, the box on the left */
+@media(max-width:899px){
+ :root{--bh:104px}
+ .st{grid-template-columns:44% minmax(0,1fr);grid-template-areas:"bx sh" "bx cp" "fl fl";column-gap:14px}
+ .sh{height:auto}.sh span{white-space:normal}
+ .cap{margin-top:4px;min-height:0}
+ .txt{font-size:11.5px;padding:8px 9px}.txt .ur{font-size:14px}.txt .mt{font-size:10.5px}
+ .txt table{font-size:10.5px}
+ .chips i,.chips a,.chips button{font-size:11px;padding:4px 8px}.chips{gap:4px}
+ .away{padding:8px 10px;gap:6px}.away img{width:52px;height:34px}.away span{font-size:11.5px}
+ .empty{padding:12px 10px;height:64px}.empty u:nth-child(n+3){display:none}
+ .txt col.ps{width:0}.txt td:nth-child(2){padding:0}
+ .full{margin-top:8px}
+}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.pills button{font:600 12.5px/1.2 Inter,sans-serif;padding:4px 10px;border:1px solid rgba(var(--irgb),.25);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.pills button:hover{border-color:var(--ink)}
+.pills button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sheets{margin-top:9px;font-size:12.5px;line-height:1.45;color:var(--faint)}
+.sheets a{color:var(--soft);text-decoration:underline;text-decoration-color:rgba(var(--irgb),.25);text-underline-offset:2px}
+.sheets a:hover{color:var(--ink)}
+.sheets a.go{color:var(--ink);font-weight:600;text-decoration:none}
+.sheets a.go:hover{text-decoration:underline}
+.doc{background:#fff;outline:1px solid var(--hair);outline-offset:-1px;padding:11px 13px;font-size:12.5px;line-height:1.42;color:var(--soft)}
+.doc .hl{color:var(--ink);font-weight:600;margin-bottom:3px}
+.doc:after{content:"";position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+.fade{animation:fd .16s ease-out}
+@keyframes fd{from{opacity:.25}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+@media(max-width:600px){.strip{padding:16px 16px 18px}.head{grid-template-columns:78px minmax(0,1fr);gap:0 14px}.objw{height:72px}.obj,.marks,.covers,.stack{height:72px}.covers img{height:42px;margin-right:-7px}.covers img:nth-child(2){height:45px}.covers img:nth-child(3){height:40px}.marks{gap:6px}.marks svg{width:22px;height:22px}.stats b{font-size:16px}.stats li{font-size:13.5px}}
+</style>
+<link rel="stylesheet" href="home-ds.css">
+<style>
+/* design system: Deep Chalk + Crisp Sharp */
+.strip{border:0;border-radius:3px;box-shadow:none}
+.box{border-radius:2px}
+.sh i{border-radius:2px;background:#1F1D1B;color:#F4EFE6}
+.pic{background:#E6DFCF;outline-color:rgba(34,33,30,.09)}
+.away{border:0;background:rgba(34,33,30,.05)}.away img{border-radius:2px}
+.txt{background:#F3EFE6}.txt:after{background:linear-gradient(rgba(243,239,230,0),#F3EFE6)}
+a.txt:hover{outline:0;background:#EFE9DC}
+.doc{background:#F3EFE6;outline:0}.doc:after{background:linear-gradient(rgba(243,239,230,0),#F3EFE6)}
+.chips i,.chips a,.chips button{border:0;border-radius:2px;background:rgba(34,33,30,.09)}
+.chips a:hover{background:#22211E;color:#F4DEAC}
+a.box{text-decoration:none;color:inherit;cursor:pointer}
+a.box.pic:hover,a.box.away:hover,a.box.doc:hover{filter:brightness(.96)}
+.pills button.only{cursor:default}
+.chips button{background:rgba(34,33,30,.05)}
+.chips button:hover,.chips button[aria-expanded=true]{background:rgba(34,33,30,.16)}
+.empty{border:0;background:rgba(34,33,30,.04)}.empty u{border-radius:2px;background:rgba(34,33,30,.07)}.empty u:nth-child(1){background:rgba(34,33,30,.1)}
+.links a,.pills button{border:0;border-radius:2px;background:rgba(34,33,30,.09);color:#22211E;padding:5px 10px}
+.links a:hover,.pills button:hover{background:rgba(34,33,30,.16)}
+.pills button[aria-pressed=true]{background:#22211E;color:#F4DEAC}
+.stack img{border-color:rgba(34,33,30,.14)}
+</style><meta name="robots" content="noindex,nofollow">
+</head><body><div class="wrap">
+<div class="top" style="margin-bottom:0"><span class="wm"><b>semicolon<i>;</i></b></span></div><script src="../site.js"></script>
+<h1>The data pipeline</h1>
+<p class="lede">How each collection moves from raw files to clean text and analysis tables.</p>
+<div class="list" id="L"></div>
+</div>
+<script src="common.js"></script><script src="store-data.js"></script><script>
+// This page shows Pakistani TV only, and adds the daily front pages.
+(function(){const i=SHEETS.findIndex(s=>s.id==='tv-intl');if(i>=0)SHEETS.splice(i,1);
+ if(!SHEETS.find(s=>s.id==='akhbar-front-pages'))SHEETS.push({id:'akhbar-front-pages',short:'Daily front pages',q:'news'});
+ [['urdu-books','Urdu books'],['tv-dramas','TV dramas'],['chughtai-library','Chughtai Public Library']].forEach(([id,short])=>{if(!SHEETS.find(s=>s.id===id))SHEETS.push({id,short,q:''})})})();
+
+// ---- which category (sheet) each dataset belongs to ----
+// Only media with more than one category need this. Matched by dataset id where the match is plain.
+// A dataset not listed here stays under "All" only.
+const CAT={
+ 'newspaper-articles':'newspaper-articles',
+ 'akhbar-front-pages':'akhbar-front-pages',
+ 'textbook-pages':'textbooks','school-syllabus':'textbooks',
+ 'gandhi-textbook-plates':'textbooks','gandhi-textbook-sentences':'textbooks','gandhi-textbook-labels':'textbooks',
+ 'pakhtoon-pages':'archives','pakhtoon-articles':'archives',
+ 'pakistan-law-digest':'law','law-digest-cases':'law',
+ 'urdu-books-ibteda':'urdu-books'};
+
+// every television dataset in the store belongs to the TV news sheet
+const catOf=d=>CAT[d.id]||(d.family==='tv'?'tv-pk':undefined);
+// sheets with no dataset in the store list yet: their steps are read from the sheet itself
+const EXTRA={tv:['tv-dramas'],books:['urdu-books','chughtai-library']};
+const SO={
+ 'tv-dramas':{raw:null,away:'Episodes from full-episode playlists on six YouTube channels.',base:['Episode transcripts',/([\d,]+) drama episodes/,'episodes']},
+ 'chughtai-library':{raw:['Library files',/We have ([\d,]+) files/,'files'],base:null}};
+// ---- data layer: every number below is read from the sheet files or store-data.js ----
+const SVG=(p,s=21)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICON={
+ tv:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+ newspapers:'<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2h-1"/><path d="M7 9h7M7 12h7M7 15h4"/>',
+ parliament:'<path d="M3 9l9-5 9 5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+ elections:'<path d="M4 12h16v8H4z"/><path d="M8 12V5h8v7"/><path d="M10.5 8.5l1.2 1.2 2.3-2.4"/>',
+ books:'<path d="M12 6c-2-1.3-5-1.6-8-1v13c3-.6 6-.3 8 1 2-1.3 5-1.6 8-1V5c-3-.6-6-.3-8 1z"/><path d="M12 6v13"/>',
+ social:'<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H6a2 2 0 0 1-2-2z"/>'};
+const W={asr:'ASR',ocr:'OCR',pdfs:'PDFs',pk:'Pakistan',tiktok:'TikTok',form48:'Form 48',langid:'language ID',wikipedia:'Wikipedia',gandhi:'Gandhi',ghalib:'Ghalib',pakhtoon:'Pakhtoon',pakistan:'Pakistan',urdu:'Urdu',ibteda:'(Ibteda)',fable:'Fable',x:'X'};
+function nice(id){let s=id.replace(/^(tv|election|parliament|social|akhbar)-/,'');s=s.split('-').map(x=>W[x]||x).join(' ');return s[0].toUpperCase()+s.slice(1)}
+const PROPER=/^(Pakistan|Gandhi|Pakhtoon|Form|TikTok|Urdu|OCR|ASR|Ghalib|Wikipedia|X)\b/;
+const lc=s=>PROPER.test(s)?s:s[0].toLowerCase()+s.slice(1);
+const D=STORE.map(d=>({...d,n:+d.rows.replace(/,/g,''),name:nice(d.id)}));
+const ROWS=id=>(D.find(d=>d.id===id)||{n:0}).n;
+const of=(f,s)=>D.filter(d=>d.family===f&&d.shelf===s).sort((a,b)=>b.n-a.n);
+const sum=a=>a.reduce((t,d)=>t+d.n,0);
+const cpt=n=>n>=1e6?(+(n/1e6).toFixed(1))+'M':n>=1e4?Math.round(n/1e3)+'K':n.toLocaleString('en');
+const big=n=>n>=1e6?(+(n/1e6).toFixed(n>=1e7?0:1))+' million':n>=1e4?(Math.round(n/1e3)*1e3).toLocaleString('en'):n.toLocaleString('en');
+const WORD=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const word=n=>n<=10?WORD[n]:n.toLocaleString('en');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const isUr=s=>/[؀-ۿ]/.test(s);
+const tx=s=>`<div class="${isUr(s)?'ur':''}">${esc(s)}</div>`;
+const sheet=id=>(SHEETS.find(s=>s.id===id)||{}).S;
+const col=(S,name)=>S.table.columns.findIndex(c=>c.name===name);
+function F(id,re){const S=sheet(id);if(!S)return '';const m=strip(S.facts.join(' | ')).match(re);return m?m[1]:''}
+const series=id=>{const S=sheet(id);return S&&S.coverage&&S.coverage.series?S.coverage.series.length:0};
+const SNIP={
+ tv(){const S=sheet('tv-pk'),r=S.table.rows[0];return `<div class="mt">${r[col(S,'channel')]} &middot; ${r[col(S,'date')]}</div>${tx(r[col(S,'text')])}`},
+ newspapers(){const S=sheet('newspaper-articles'),r=S.table.rows[0];return `<div class="mt">${r[col(S,'outlet')]} &middot; ${r[col(S,'date')]}</div><div class="hl">${esc(r[col(S,'headline')])}</div>${tx(r[col(S,'text')])}`},
+ parliament(){const S=sheet('parliament'),rs=S.table.rows.slice(0,2);return rs.map(r=>`<div class="mt">${r[col(S,'date')]}</div><div class="turn"><b class="${isUr(r[col(S,'speaker')])?'ur':''}">${esc(r[col(S,'speaker')])}</b>${tx(r[col(S,'text')])}</div>`).join('')},
+ elections(){const S=sheet('elections'),rs=S.table.rows.slice(0,5);return `<table><colgroup><col style="width:46px"><col class="ps"><col style="width:36%"><col style="width:30px"></colgroup>${rs.map(r=>`<tr><td>${r[col(S,'constituency')]}</td><td>${esc(r[col(S,'polling station')])}</td><td>${esc(r[col(S,'form column')])}</td><td class="n">${r[col(S,'votes')]}</td></tr>`).join('')}</table>`},
+ books(){const S=sheet('textbooks'),r=S.table.rows[0];return `<div class="mt">${r[col(S,'board')]} &middot; ${r[col(S,'year')]} &middot; grade ${r[col(S,'grade')]}</div>${tx(r[col(S,'text')])}`},
+ social(){const it=sheet('social-media').samples.items[0];return `<div class="mt">${it.source}</div><div class="hl">${esc(it.title)}</div>${tx(it.excerpt)}`}};
+// a clean-text snippet per category sheet, read from its table preview
+const SNIPS={
+ 'newspaper-articles':()=>SNIP.newspapers(),
+ textbooks:()=>SNIP.books(),
+ archives(){const S=sheet('archives'),r=S.table.rows[0];return `<div class="mt">Pakhtoon &middot; ${esc(r[col(S,'issue')])}</div>${tx(r[col(S,'pashto')])}`},
+ law(){const S=sheet('law'),r=S.table.rows[0];return `<div class="mt">${esc(r[col(S,'decided')])}</div><div class="hl">${esc(r[col(S,'citation')])}</div>${tx(r[col(S,'judgment')])}`}};
+// fallback: the first sample that carries an excerpt
+function sampleSnip(id){const S=sheet(id),it=S&&S.samples&&(S.samples.items||[]).find(x=>x.excerpt);
+ return it?`<div class="mt">${esc(it.source||'')}</div><div class="hl">${esc(it.title||'')}</div>${tx(it.excerpt)}`:''}
+function catSnip(id){try{const h=SNIPS[id]&&SNIPS[id]();if(h)return h}catch(e){}try{return sampleSnip(id)}catch(e){return ''}}
+// the originals picture for a category: the first sample with a picture
+function catPic(id){try{const S=sheet(id),it=(S.samples.items||[]).find(x=>x.picture);if(it)return ['../'+it.picture,it.focus||'50% 15%']}catch(e){}return null}
+// stats per category, from that sheet's facts
+const CSTATS={
+ 'newspaper-articles':()=>[[F('newspaper-articles',/([\d.]+ million) articles/),'news articles'],[series('newspaper-articles')?word(series('newspaper-articles')):F('newspaper-articles',/from (\w+) Pakistani news websites/),'news websites'],[F('newspaper-articles',/Spans (\d{4} to \d{4})/),'']],
+ 'akhbar-front-pages':()=>[[F('akhbar-front-pages',/([\d,]+) front pages/),'front pages'],[F('akhbar-front-pages',/front pages from (\d+) Pakistani daily/),'daily newspapers'],[F('akhbar-front-pages',/Spans (\d+ \w+ to \d+ \w+ \d{4})/),'']],
+ textbooks:()=>[[F('textbooks',/([\d,]+) school textbooks/),'school textbooks'],[(F('textbooks',/([\d,]+K) pages/)||'').replace('K',',000'),'pages'],[F('textbooks',/Spans (\d{4} to \d{4})/),'']],
+ archives:()=>[[F('archives',/(\d+) issues/),'magazine issues'],[F('archives',/([\d,]+) page sides/),'pages'],[F('archives',/Spans (\d{4} to \d{4})/),'']],
+ law:()=>[[F('law',/([\d,]+) reported cases/),'court cases'],[(F('law',/PLD \(([\d.]+K) cases\)/)||'').replace(/([\d.]+)K/,(m,a)=>(+a*1000).toLocaleString('en')),'from PLD'],[(F('law',/SCMR \(([\d.]+K)\)/)||'').replace(/([\d.]+)K/,(m,a)=>(+a*1000).toLocaleString('en')),'from SCMR']],
+ 'tv-pk':()=>STATS('tv'),
+ 'tv-dramas':()=>[[F('tv-dramas',/([\d,]+) drama episodes/),'drama episodes'],[F('tv-dramas',/from (\d+) dramas/),'dramas'],[F('tv-dramas',/\(([\d,]+) hours\)/),'hours']],
+ 'chughtai-library':()=>[[F('chughtai-library',/We have ([\d,]+) files/),'files'],[F('chughtai-library',/for ([\d,]+) items/),'items with pages'],[F('chughtai-library',/([\d,]+) exam-paper files/),'exam-paper files']],
+ 'urdu-books':()=>[[F('urdu-books',/([\d,]+) Urdu books/),'Urdu books'],[F('urdu-books',/\(([\d,]+) pages\) carry text/),'pages with text'],[F('urdu-books',/spanning (\d{4} to \d{4})/),'']]};
+function catStats(id){try{return CSTATS[id]().filter(x=>x[0])}catch(e){return []}}
+const SHORT={'urdu-books':'Urdu books','tv-dramas':'TV dramas','chughtai-library':'Chughtai library','tv-pk':'Pakistani TV news','newspaper-articles':'News articles','akhbar-front-pages':'Daily front pages','parliament':'National Assembly debates','elections':'2024 election forms','textbooks':'School textbooks','archives':'Pakhtoon magazine','law':'Court cases','social-media':'Social media accounts'};
+const STEP=[['Raw originals','as collected'],['Clean text','turned into readable text'],['Computed','labels, topics, and counts'],['Finished tables','ready to use']];
+// "away": the store holds no originals; one line on their format and how they were collected, from the sheet facts
+const FAM=[
+ {k:'tv',name:'Television',obj:'obj/tv-still.webp',pic:['../img/tv-pk/geo.jpg','50% 50%'],sheets:['tv-pk'],away:'YouTube videos from ten Pakistani news channels.'},
+ {k:'newspapers',name:'Newspapers',obj:'obj/newspapers-cluster.webp',pic:['../img/akhbar-front-pages/express-tribune-2026-09-14-sm.jpg','50% 0%'],sheets:['newspaper-articles','akhbar-front-pages'],picSheet:'akhbar-front-pages'},
+ {k:'parliament',name:'Parliament',obj:null,pages:['../img/parliament/1948-03-04.jpg','../img/parliament/1986-07-01.jpg','../img/parliament/1967-06-08.jpg'],pic:['../img/parliament/1967-06-08.jpg','50% 3%'],sheets:['parliament']},
+ {k:'elections',name:'Elections',obj:'obj/ballot.webp',pic:['../img/elections/na-16_p009.jpg','30% 30%'],sheets:['elections'],away:'Scanned pages of Form 48 from the 2024 general election.'},
+ {k:'books',name:'Books and archives',obj:'obj/bookpile.webp',pic:['../img/textbooks/pb.jpg','50% 20%'],sheets:['textbooks','archives','law']},
+ {k:'social',name:'Social media',obj:'obj/platforms.webp',pic:['../img/social-media/pakistan-experience.jpg','50% 50%'],sheets:['social-media'],away:'Account pages and videos from our X <mark>collection</mark> and partner-lab tables.'}];
+// three stats in units a person knows; a stat is dropped if its source no longer says it
+function STATS(k){const s={
+ tv:()=>[[F('tv-pk',/([\d,]+) videos/),'videos'],[F('tv-pk',/([\d,]+) hours of speech/),'hours of speech'],[word(series('tv-pk')),'Pakistani channels']],
+ newspapers:()=>[[F('newspaper-articles',/([\d.]+ million) articles/),'news articles'],[F('akhbar-front-pages',/([\d,]+) front pages/),'front pages'],[F('akhbar-front-pages',/front pages from (\d+) Pakistani daily/),'daily newspapers']],
+ parliament:()=>[[ROWS('parliament-sittings').toLocaleString('en'),'sittings'],[big(ROWS('parliament-speeches')),'speeches'],[F('parliament',/Spans (\d{4} to \d{4})/),'']],
+ elections:()=>[[F('elections',/([\d,]+) scanned Form 48 pages/),'scanned result forms'],[F('elections',/([\d.]+ million) vote cells/),'vote counts'],[F('elections',/(\d+ of \d+) seats/),'seats']],
+ books:()=>[[F('textbooks',/([\d,]+) school textbooks/),'school textbooks'],[F('archives',/(\d+) issues/),'magazine issues'],[F('law',/([\d,]+) reported cases/),'court cases']],
+ social:()=>[[F('social-media',/([\d.]+ million) candidate accounts/),'accounts'],[F('social-media',/([\d.]+ million) TikTok videos/),'TikTok videos'],['three','platforms']]}[k]();
+ return s.filter(x=>x[0])}
+// the three platforms we hold, as their own marks; real textbook covers for the books
+const MARK={X:['#000','M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z'],
+ YouTube:['#FF0000','M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z'],
+ TikTok:['#000','M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z']};
+const COVERS=['1975_class_9th_298','1980_class_8th_17','2019_class_12_19'];
+function objPic(f){
+ if(f.k==='social')return `<span class="marks">${Object.keys(MARK).map(k=>`<svg viewBox="0 0 24 24" aria-label="${k}"><path fill="${MARK[k][0]}" d="${MARK[k][1]}"/></svg>`).join('')}</span>`;
+ if(f.k==='books')return `<span class="covers">${COVERS.map(c=>`<img src="obj/books/${c}_cover.jpg" alt="">`).join('')}</span>`;
+ if(f.obj)return `<img class="obj" src="${f.obj}" alt="">`;
+ return `<span class="obj stack">${f.pages.map(p=>`<img src="${p}" alt="">`).join('')}</span>`}
+
+// ---- the strip template ----
+// Every step is: a header (number, name, plain description), a box of fixed height,
+// a caption (names first, then rows) in a fixed place, and a full list that opens on click.
+const MAXN=3,MAXCHIPS=4;
+const more=n=>`<button class="more" type="button" aria-expanded="false">and ${word(n)} more</button>`;
+function names(ds){if(ds.length<=MAXN){const a=ds.map((d,i)=>i?lc(d.name):d.name);return a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+', and '+a[a.length-1]}
+ return `${ds[0].name}, ${lc(ds[1].name)}, ${more(ds.length-2)}`}
+const full=ds=>`<ul class="full">${ds.map(d=>`<li><span>${d.name}</span><em>${cpt(d.n)} rows</em></li>`).join('')}</ul>`;
+function step(i,box,cap,ds){
+ return `<div class="st"><div class="sh"><b><i>${i+1}</i>${STEP[i][0]}</b><span>${STEP[i][1]}</span></div>${box}${cap}${ds&&ds.length>2?full(ds):''}</div>`}
+// the categories of a medium: its sheets that have a sheet file loaded and at least one dataset
+function cats(f){return f.sheets.concat(EXTRA[f.k]||[]).filter(id=>sheet(id)&&(SO[id]||D.some(d=>d.family===f.k&&catOf(d)===id)))}
+// a view: everything one state of a strip shows
+function view(f,cat){
+ const pick=s=>of(f.k,s).filter(d=>!cat||catOf(d)===cat);
+ const v={raw:pick('raw'),base:pick('base'),der:pick('derived'),mart:pick('marts')};
+ if(!cat){let sn='';try{sn=SNIP[f.k]()}catch(e){}
+  return {...v,pic:f.pic,picSheet:f.picSheet,away:f.away,snip:sn,sheet:f.sheets[0],stats:STATS(f.k)}}
+ return {...v,pic:catPic(cat)||f.pic,away:SO[cat]?SO[cat].away:(f.sheets.length===1&&cat===f.sheets[0]?f.away:null),so:SO[cat]||null,snip:catSnip(cat),sheet:cat,stats:catStats(cat),cat}}
+const EMPTY=`<div class="box empty"><u></u><u></u><u></u><u></u></div>`;
+const NONE=w=>`<div class="cap no"><div class="nm">${w}</div></div>`;
+function pathHTML(v){
+ const rows=ds=>`<div class="rw">${big(sum(ds))} rows</div>`;
+ // the things in the steps are the way to a sheet
+ const to=id=>`../sheet.html?d=${id}`,of1=v.cat||v.picSheet||v.sheet,chipTo=d=>to(v.cat||(sheet(catOf(d))?catOf(d):v.sheet));
+ // 1 originals: a picture when the sheet has one, else its first sample as a page of text
+ let b1,c1;
+ if(v.raw.length){const pic=v.cat&&!catPic(v.cat)?null:v.pic;
+  b1=pic?`<a class="box pic" href="${to(of1)}"><img src="${pic[0]}" style="object-position:${pic[1]}" alt=""></a>`:`<a class="box doc" href="${to(of1)}">${(()=>{try{return sampleSnip(v.cat)}catch(e){return ''}})()}</a>`;
+  c1=`<div class="cap"><div class="nm">${names(v.raw)}</div>${rows(v.raw)}</div>`}
+ else if(v.so&&v.so.raw&&v.pic){const n=F(v.cat,v.so.raw[1]);
+  b1=`<a class="box pic" href="${to(of1)}"><img src="${v.pic[0]}" style="object-position:${v.pic[1]}" alt=""></a>`;
+  c1=`<div class="cap"><div class="nm">${v.so.raw[0]}</div><div class="rw">${n} ${v.so.raw[2]}</div></div>`}
+ else if(v.away){b1=`<a class="box away" href="${to(of1)}"><img src="${v.pic[0]}" style="object-position:${v.pic[1]}" alt=""><span>${v.away}</span></a>`;c1=`<div class="cap no"></div>`}
+ else{b1=EMPTY;c1=NONE('None in the store')}
+ // 2 clean text
+ let b2=v.base.length?(v.snip?`<a class="box txt" href="../sheet.html?d=${v.sheet}">${v.snip}</a>`:`<a class="box txt" href="../sheet.html?d=${v.sheet}"></a>`):EMPTY;
+ let c2=v.base.length?`<div class="cap"><div class="nm">${names(v.base)}</div>${rows(v.base)}</div>`:NONE('None yet');
+ if(v.so&&v.so.base){b2=`<a class="box txt" href="${to(v.sheet)}">${v.snip||''}</a>`;c2=`<div class="cap"><div class="nm">${v.so.base[0]}</div><div class="rw">${F(v.cat,v.so.base[1])} ${v.so.base[2]}</div></div>`}
+ // 3 computed: the names are the chips, so the caption gives the count
+ const der=v.der,shown=der.length>MAXCHIPS+1?der.slice(0,MAXCHIPS):der;
+ const b3=der.length?`<div class="box chips">${shown.map(d=>`<a href="${chipTo(d)}">${d.name}</a>`).join('')}${der.length>shown.length?`<button class="more-chip" type="button" aria-expanded="false">and ${word(der.length-shown.length)} more</button>`:''}</div>`:EMPTY;
+ const c3=der.length?`<div class="cap"><div class="nm">${word(der.length)} dataset${der.length>1?'s':''}</div>${rows(der)}</div>`:NONE('None yet');
+ // 4 finished tables: none exist yet for any medium
+ const b4=v.mart.length?`<div class="box chips">${v.mart.map(d=>`<a href="${chipTo(d)}">${d.name}</a>`).join('')}</div>`:EMPTY;
+ const c4=v.mart.length?`<div class="cap"><div class="nm">${names(v.mart)}</div>${rows(v.mart)}</div>`:NONE('None yet');
+ return `${step(0,b1,c1,v.raw)}<div class="ar"></div>${step(1,b2,c2,v.base)}<div class="ar"></div>${step(2,b3,c3,der.length>shown.length?der:null)}<div class="ar"></div>${step(3,b4,c4,v.mart)}`}
+const statsHTML=v=>v.stats.map(s=>`<li><b>${s[0]}</b>${s[1]}</li>`).join('');
+const shortOf=id=>SHORT[id]||((SHEETS.find(s=>s.id===id)||{}).short)||id;
+function sheetsHTML(f,cat){
+ if(cat)return `<a class="go" href="../sheet.html?d=${cat}">Open the sheet &rarr;</a>`;
+ return `Sheets: ${cats(f).map(id=>`<a href="../sheet.html?d=${id}">${shortOf(id)}</a>`).join(', ')}`}
+function strip_(f){
+ const cs=cats(f),multi=cs.length>1,v=view(f,null);
+ const ctl=multi?`<div class="pills" role="group" aria-label="${f.name}"><button type="button" data-c="" aria-pressed="true">All</button>${cs.map(id=>`<button type="button" data-c="${id}" aria-pressed="false">${shortOf(id)}</button>`).join('')}</div>`
+  :`<div class="pills" role="group" aria-label="${f.name}">${f.sheets.map(s=>`<button type="button" class="only" aria-pressed="true">${shortOf(s)}</button>`).join('')}</div>`;
+ return `<section class="strip" id="m-${f.k}" data-k="${f.k}">
+  <div class="head"><div class="objw">${objPic(f)}</div>
+   <h2>${SVG(ICON[f.k])}${f.name}</h2>
+   <ul class="stats">${statsHTML(v)}</ul>
+   ${ctl}</div>
+  <div class="path">${pathHTML(v)}</div>
+ </section>`}
+// ---- selection: one category per strip, linkable as #books=law&newspapers=akhbar-front-pages ----
+const SEL={};
+function readHash(){const o={};location.hash.replace(/^#/,'').split('&').forEach(kv=>{const [k,c]=kv.split('=');if(k)o[decodeURIComponent(k)]=decodeURIComponent(c||'')});return o}
+function writeHash(){const h=Object.keys(SEL).filter(k=>SEL[k]).map(k=>`${k}=${SEL[k]}`).join('&');
+ try{history.replaceState(null,'',location.pathname+location.search+(h?'#'+h:''))}catch(e){}}
+function show(f,cat,fade){
+ const el=document.getElementById('m-'+f.k);if(!el)return;
+ if(cat&&!cats(f).includes(cat))cat='';
+ SEL[f.k]=cat;const v=view(f,cat||null);
+ const path=el.querySelector('.path'),st=el.querySelector('.stats');
+ path.innerHTML=pathHTML(v);st.innerHTML=statsHTML(v);
+ const sh=el.querySelector('.sheets');if(sh)sh.innerHTML=sheetsHTML(f,cat);
+ el.querySelectorAll('.pills button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cat));
+ if(fade)[path,st].forEach(x=>{x.classList.remove('fade');void x.offsetWidth;x.classList.add('fade')})}
+// reserve the height of the tallest state, so the page below does not jump
+function reserve(){FAM.forEach(f=>{const el=document.getElementById('m-'+f.k);if(!el||cats(f).length<2)return;
+ const keep=SEL[f.k]||'',y=scrollY;el.style.minHeight='';let h=0;
+ ['',...cats(f)].forEach(c=>{show(f,c,false);h=Math.max(h,el.offsetHeight)});
+ show(f,keep,false);el.style.minHeight=h+'px';scrollTo(0,y)})}
+loadSheets(()=>{
+ const L=document.getElementById('L');
+ L.innerHTML=FAM.map(f=>{try{return strip_(f)}catch(e){console.warn(f.k,e);return ''}}).join('');
+ const fromHash=()=>{const o=readHash();FAM.forEach(f=>{if(cats(f).length>1)show(f,o[f.k]||'',false)})};
+ fromHash();
+ const fit=()=>{try{reserve()}catch(e){}};
+ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(fit);
+ addEventListener('load',fit);let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(fit,150)});
+ addEventListener('hashchange',fromHash);
+ L.addEventListener('click',e=>{
+  const p=e.target.closest('.pills button');
+  if(p&&p.classList.contains('only'))return;
+  if(p){const el=p.closest('.strip'),f=FAM.find(x=>x.k===el.dataset.k),c=p.dataset.c;
+   show(f,SEL[f.k]===c?'':c,true);writeHash();return}
+  const b=e.target.closest('.more,.more-chip');if(!b)return;
+  const st=b.closest('.st'),open=st.classList.toggle('open');
+  st.querySelectorAll('.more,.more-chip').forEach(x=>x.setAttribute('aria-expanded',open))})});
+</script>
+
+</body></html>

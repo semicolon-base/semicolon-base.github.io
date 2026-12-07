@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore · National Assembly debates</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Iosevka+Charon:ital,wght@0,400;0,500;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<!--
+  semicolon explore page: Pakistan's National Assembly debates, 1947 to 2026.
+  Counts are prepared in advance: for every word and word pair, the sittings whose record holds it.
+  Passages come from a small lookup service at api/parliament/ .
+  How it is built: explore-build/parliament/README.md
+  Style: design-system/ (Deep Chalk + Crisp Sharp). The label font is one variable, --mono.
+-->
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Franklin;src:url(fonts/franklin-800.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-600.woff2) format("woff2");font-weight:600}
+@font-face{font-family:InterTight;src:url(fonts/intertight-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:InterTight;src:url(fonts/intertight-600.woff2) format("woff2");font-weight:600}
+:root{
+ --canvas:#E6DFCF;--card:#FFFDF8;--ink:#22211E;--irgb:34,33,30;--lal:#9E2B25;--marigold:#E3AC3B;--mrgb:227,172,59;
+ --soft:rgba(34,33,30,.66);--faint:rgba(34,33,30,.48);--hair:rgba(34,33,30,.11);
+ --t:Inter,"Helvetica Neue",Arial,sans-serif;--tt:InterTight,Inter,sans-serif;--ar:Archivo,Inter,sans-serif;
+ --mono:"Iosevka Charon","Iosevka Aile",sans-serif;   /* the label font: change it here only */
+ --ur:"Noto Naskh Arabic","Geeza Pro",serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font:400 14px/1.5 var(--t);-webkit-font-smoothing:antialiased}
+.top{max-width:1180px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;justify-content:space-between}
+.wm{font:800 30px/1 Franklin;font-style:italic;letter-spacing:-.022em;color:var(--lal);position:relative;display:inline-block;padding:0 .12em;text-decoration:none}
+.wm:before{content:"";position:absolute;left:-.04em;right:-.06em;top:26%;bottom:4%;background:linear-gradient(90deg,rgba(var(--mrgb),0) 0%,rgba(var(--mrgb),.92) 3%,rgba(var(--mrgb),.82) 55%,rgba(var(--mrgb),.95) 88%,rgba(var(--mrgb),0) 100%);transform:rotate(-.7deg)}
+.wm b{position:relative;font-weight:inherit}.wm i{font-style:normal}
+.top .tr{font:500 12px var(--mono);color:var(--faint)}.top .tr a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 28px 80px;display:grid;gap:16px}
+.c{background:var(--card);border:0;border-radius:3px;box-shadow:none;padding:20px 24px;min-width:0}
+.search-card{background:#F4DEAC}.search-card h1{color:#22211E}
+#res,#asm{background:#FFFDF8}
+#ps{background:#EFE1CC}
+h1{font:700 26px/1.1 var(--ar);font-stretch:88%;letter-spacing:-.015em;margin:0 0 4px;color:var(--lal)}
+.sub{font:500 14.5px/1.45 var(--tt);color:var(--soft);margin:0 0 14px}.sub b{color:var(--ink);font-weight:600}
+form{display:flex;gap:8px}
+#q{flex:1;font:500 18px var(--tt);padding:11px 14px;border:0;border-radius:2px;background:#FFFDF8;color:var(--ink);min-width:0}
+#q:focus{outline:2px solid #22211E}
+.btn{font:700 13.5px/1 var(--mono);border:0;background:#22211E;color:#FFFDF8;padding:0 18px;border-radius:2px;cursor:pointer}
+.btn:hover{background:#7E211C;color:#FDF8EF}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.chips>span{font:500 12px var(--mono);color:var(--faint);margin-right:2px}
+.chip{font:500 12.5px/1 var(--mono);border:0;background:rgba(34,33,30,.10);border-radius:2px;padding:6px 10px;cursor:pointer;color:#22211E}
+.chip span{color:inherit}.chip .u,.u{font-family:var(--ur)}.chip .u{font-size:14px;line-height:1}
+.chip:hover,.chip.on{background:#22211E;color:#F4DEAC}
+h2{font:650 16px/1.25 var(--ar);margin:0 0 2px}h2 em,.say em{font-style:normal;color:var(--lal)}em.u{font-family:var(--ur)}
+.note{font:400 12px/1.4 var(--mono);color:var(--faint);margin:0 0 10px}
+.say{font:500 19px/1.4 var(--tt);margin:0 0 18px;max-width:64ch}.say b{font-weight:600}
+.hint{font:500 13px var(--tt);color:var(--soft);margin:-8px 0 16px}.hint button{margin-left:4px}
+/* the picture of 79 years */
+#yr{width:100%;display:block;user-select:none}
+#yr text{font:500 11px var(--mono);fill:rgba(34,33,30,.55)}
+#yr text.pk{fill:#22211E;font-weight:700}#yr text.gl{font-size:10.5px;fill:rgba(34,33,30,.5)}#yr text.gn{font-weight:700;fill:rgba(34,33,30,.8)}
+#yr text.an{font-weight:700;fill:rgba(34,33,30,.72);pointer-events:none}#yr text.an.on{fill:#FFFDF8}
+#yr .col{cursor:pointer}#yr .am{cursor:pointer}
+/* assemblies as bars, in time order */
+.abars{display:grid;grid-template-columns:1fr 1fr;column-gap:34px;align-items:start}
+.bars{display:grid;grid-template-columns:9.5em 1fr 9ch;column-gap:10px;row-gap:4px;align-items:center;font-size:13px}
+.bars>*{cursor:pointer}.bars .nm{font-weight:500;white-space:nowrap}.bars .nm small{font:400 11.5px var(--mono);color:var(--faint);margin-left:6px}
+.bars .v{font:500 12px var(--mono);font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap;min-width:9ch;text-align:right}
+.bars .b{height:14px;background:rgba(var(--irgb),.07);border-radius:1px;overflow:hidden}.bars .b i{display:block;height:100%;background:rgba(158,43,37,.45);border-radius:1px}
+.bars .on.nm{font-weight:700;color:var(--lal)}.bars .on.b i{background:var(--lal)}.bars .on.v{color:var(--lal);font-weight:700}
+.bars .gapr{grid-column:1/-1;font:400 11px var(--mono);color:var(--faint);padding:1px 0 3px;cursor:default;border-top:1px dashed rgba(var(--irgb),.2);margin-top:2px}
+/* passages */
+.pbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+.list{display:grid;gap:0}
+.it{display:grid;grid-template-columns:46px 1fr auto;gap:16px;align-items:start;padding:14px 0;border-top:1px solid var(--hair)}
+.it:first-child{border-top:0}
+.pgt{width:40px;height:52px;border:0;border-radius:2px;background:#FFFDF8;position:relative;display:flex;align-items:flex-end;justify-content:center;font:700 11px var(--mono);color:var(--soft);padding-bottom:5px;text-decoration:none;margin-top:2px}
+.pgt:before{content:"";position:absolute;left:7px;right:7px;top:8px;height:18px;background:repeating-linear-gradient(180deg,rgba(var(--irgb),.18) 0 1px,transparent 1px 4px)}
+.pgt:hover{outline:3px solid var(--marigold)}
+.it .src{font:400 12px/1.4 var(--mono);color:var(--faint)}
+.it .ti{font:600 14.5px/1.35 var(--tt);margin:2px 0 4px}.it .ti.u{font:600 15.5px/1.6 var(--ur);direction:rtl;text-align:left;unicode-bidi:plaintext}
+.it .qt{font-size:13.5px;line-height:1.55;color:var(--soft);max-width:82ch}
+.it .qt.u{font:400 15px/1.95 var(--ur);direction:rtl;text-align:right;unicode-bidi:plaintext}
+.it .more{font:500 12px var(--mono);color:var(--soft);background:none;border:0;padding:0;margin-top:4px;cursor:pointer;text-decoration:underline}
+.it .go{font:700 12.5px/1 var(--mono);color:#22211E;white-space:nowrap;border:0;background:rgba(34,33,30,.10);border-radius:2px;padding:7px 10px;align-self:center;text-decoration:none}
+.it .go:hover{background:#22211E;color:#F4DEAC}
+mark{background:rgba(var(--mrgb),.5);color:var(--ink);padding:0 1px;border-radius:2px}
+.msg{color:var(--soft);font:500 14px var(--tt);padding:8px 0}
+.foot{font-size:12px;color:var(--faint);max-width:92ch;margin:0}.foot a{color:inherit}.foot+.foot{margin-top:-8px}
+#tt{position:fixed;z-index:90;background:#1F1D1B;color:#F4EFE6;font:12.5px/1.45 var(--t);padding:7px 10px;border-radius:3px;display:none;pointer-events:none;white-space:pre-line;max-width:340px}
+.hide{display:none!important}
+@media (max-width:980px){.abars{grid-template-columns:1fr}.it{grid-template-columns:40px 1fr}.it .go{grid-column:2;justify-self:start}}
+</style><meta name="robots" content="noindex,nofollow">
+</head><body>
+<header class="top"><a class="wm" href="index.html"><b>semicolon<i>;</i></b></a><span class="tr">Explore / National Assembly debates · <a href="sheet.html?d=parliament">about this data</a></span></header><script src="site.js"></script>
+<div class="wrap">
+  <section class="c search-card">
+    <h1>Search 79 years of National Assembly debates</h1>
+    <p class="sub" id="sub">Search parliamentary debates in English or Urdu to see when topics came up and inspect the scanned official record.</p>
+    <form id="f"><input id="q" autocomplete="off" spellcheck="false" placeholder="load shedding, لوڈ شیڈنگ"><button class="btn">Search</button></form>
+    <div class="chips" id="presets"><span>Try</span></div>
+  </section>
+
+  <section class="c" id="res">
+    <p class="say" id="say">Loading…</p><p class="hint hide" id="hint"></p>
+    <h2 id="yr-h"></h2><p class="note" id="yr-n"></p>
+    <svg id="yr" height="270"></svg>
+  </section>
+
+  <section class="c hide" id="asm">
+    <h2 id="as-h"></h2><p class="note" id="as-n"></p>
+    <div class="abars" id="abars"></div>
+  </section>
+
+  <section class="c hide" id="ps">
+    <h2 id="ps-h"></h2><p class="note" id="ps-n"></p>
+    <div class="pbar" id="pbar"></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <p class="foot">The text comes from OCR of the National Assembly's own sitting PDFs on na.gov.pk, split into speeches at printed speaker labels like "Mr. Speaker:" or "جناب سپیکر :". OCR makes more mistakes on older scans and Urdu text, so earlier years undercount mentions. Speaker transitions are occasionally missed, meaning a passage can run into the next speaker's remarks under the preceding label.</p>
+  <p class="foot">A sitting is counted once if the term appears anywhere in its record, including speeches, questions, headings, and tabled papers. English and Urdu are indexed separately, so separate both with a comma to count them together. Years with fewer than eight sittings are left blank. We exclude 45 sittings whose printed year conflicts with their listed date and two duplicate uploads. Hatched gaps mark periods of military rule when no assembly sat. <a href="sheet.html?d=parliament">See the data sheet for known gaps.</a></p>
+</div>
+<div id="tt"></div>
+<script>
+const API='https://api.semicolon.pk/parliament/',$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],tt=$('#tt');
+const AR=/[؀-ۿ]/,MINY=8;
+const PRESETS=['load shedding, لوڈ شیڈنگ','Kashmir, کشمیر','wheat, گندم','Kalabagh dam','census, مردم شماری','One Unit','East Pakistan','inflation, مہنگائی','flood, سیلاب','بلوچستان'];
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+// When no assembly sat for a long time, and who ruled. The dates of the assemblies come from the service.
+const GAPS=[
+ {f:'1958-09-10',t:'1962-06-07',who:'Ayub Khan',tip:'No assembly sat from September 1958 to June 1962.\nMartial law was declared in October 1958 and Ayub Khan ruled.'},
+ {f:'1969-02-13',t:'1972-04-13',who:'Yahya Khan',tip:'No assembly sat from February 1969 to April 1972.\nYahya Khan declared martial law in March 1969. The 1970 election and the 1971 war took place during this period. East Pakistan became Bangladesh.'},
+ {f:'1977-07-06',t:'1985-03-19',who:'Zia-ul-Haq',tip:'No assembly sat from July 1977 to March 1985.\nZia-ul-Haq declared martial law in July 1977.'},
+ {f:'1999-07-28',t:'2002-11-15',who:'Musharraf',tip:'No assembly sat from July 1999 to November 2002.\nPervez Musharraf took power in a coup in October 1999.'}];
+const BODY={'national-assembly':'National Assembly','constituent-assembly':'Constituent Assembly','constituent-assembly-legislature':'Constituent Assembly (Legislature)','joint-sitting':'Joint sitting of both houses','national-assembly-legislature':'National Assembly (Legislature)','national-assembly-constitution-making':'National Assembly (constitution-making)'};
+let M=null,S={terms:[],q:'',hit:null,y:null,a:null,seed:''},YD=[],AD=[];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const J=u=>fetch(API+u).then(r=>r.json());
+const fd=d=>{const [y,m,dd]=d.split('-').map(Number);return dd+' '+MN[m-1]+' '+y};
+const fm=d=>{const [y,m]=d.split('-').map(Number);return MN[m-1]+' '+y};
+const yf=d=>{const [y,m,dd]=d.split('-').map(Number);return y+(m-1)/12+(dd-1)/365};
+const aname=i=>M.assemblies[i].n+' Assembly';
+const ayrs=i=>{const a=M.assemblies[i],f=a.f.slice(0,4),t=i===M.assemblies.length-1?'now':a.t.slice(0,4);return f===t?f:f+' to '+t};
+// "32 in 100 sittings": easier to read than a percentage
+function rate(x,per){if(x==null)return '';per=per||(x>=.01?100:1000);const v=x*per;return (v>=10?Math.round(v):v>=1?v.toFixed(1).replace(/\.0$/,''):v>0?v.toFixed(1):'0')+' in '+per.toLocaleString()}
+function tip(t,x,y){tt.textContent=t;tt.style.display='block';tt.style.left=Math.max(8,Math.min(x+14,innerWidth-tt.offsetWidth-8))+'px';tt.style.top=(y+16)+'px'}
+const untip=()=>tt.style.display='none';
+const tag=t=>`<em class="${AR.test(t)?'u':''}">${esc(t)}</em>`;
+const tags=()=>S.terms.map(tag).join(' or ');
+function state(){const u=new URL(location);['q','y','a'].forEach(k=>u.searchParams.delete(k));if(S.terms.length)u.searchParams.set('q',S.terms.join(', '));if(S.y!=null)u.searchParams.set('y',S.y);if(S.a!=null)u.searchParams.set('a',S.a);history.replaceState(null,'',u)}
+
+async function search(raw,keep){
+ const terms=raw.split(',').map(s=>s.trim()).filter(Boolean).slice(0,3);if(!terms.length)return home();
+ $('#q').value=terms.join(', ');
+ const rs=await Promise.all(terms.map(t=>J('term?q='+encodeURIComponent(t))));
+ S.terms=rs.map(r=>r.q).filter(Boolean);S.toolong=rs.some(r=>r.toolong);S.seed='';
+ const set=new Set();rs.forEach(r=>(r.si||[]).forEach(i=>set.add(i)));S.hit=set;
+ // sittings with the word, per year and per assembly
+ YD=M.years.map(()=>0);AD=M.assemblies.map(()=>0);set.forEach(i=>{YD[M.sy[i]-M.years[0]]++;if(M.sa[i]>=0)AD[M.sa[i]]++});
+ if(!keep){S.a=null;S.y=peakYear()}
+ draw();passages();state();
+ $$('#presets .chip').forEach(c=>c.classList.toggle('on',c.dataset.q.toLowerCase()===terms.join(', ').toLowerCase()));
+}
+const share=k=>DEN[k]>=MINY?YD[k]/DEN[k]:null;
+function peakYear(){let b=-1,bi=null;M.years.forEach((y,k)=>{const v=share(k);if(v!=null&&v>b&&YD[k]>0){b=v;bi=y}});return bi}
+let DEN=[],ADEN=[];
+
+function draw(){
+ const has=S.hit!=null,N=has?S.hit.size:0;
+ // the sentence
+ if(!has){$('#say').innerHTML=`This archive covers <b>${M.n.toLocaleString()} sittings</b> from ${fd(M.first)} to ${fd(M.last)}. Search any term to see when it came up in the Assembly.`;$('#hint').classList.add('hide')}
+ else if(!N)$('#say').innerHTML=S.toolong?`Searches can only be one or two words long. Try a shorter phrase.`:`${tags()} appears in fewer than ${M.min} sittings, too few to chart.`;
+ else{const first=M.years.find((y,k)=>YD[k]>0),pk=peakYear(),k=pk-M.years[0];
+  $('#say').innerHTML=`${tags()} came up in <b>${N.toLocaleString()} of ${M.n.toLocaleString()} sittings</b>, first in <b>${first}</b>`+(pk?` and peaking in <b>${pk}</b> (${YD[k]} of ${DEN[k]} sittings).`:'.')}
+ const ur=S.terms.some(t=>AR.test(t)),en=S.terms.some(t=>!AR.test(t));
+ if(has&&N&&ur!==en){$('#hint').innerHTML=`Many speeches are in ${ur?'English':'Urdu'}. To include them, add the ${ur?'English':'Urdu'} term after a comma, like <button class="chip" data-q="load shedding, لوڈ شیڈنگ"><span>load shedding,</span> <span class="u">لوڈ شیڈنگ</span></button>`;$('#hint').classList.remove('hide');$('#hint .chip').onclick=e=>search(e.currentTarget.dataset.q)}else $('#hint').classList.add('hide');
+ $('#yr-h').innerHTML=has?`Sittings per year mentioning ${tags()}`:'Sittings per year in the archive';
+ $('#yr-n').textContent=has?"Taller bars show a larger share of that year's sittings. Hatched gaps mark periods when no assembly sat. Click a year or assembly to read excerpts.":"Assemblies are placed by the dates listed on the Assembly's website. Hatched gaps mark periods when no assembly sat.";
+ drawYears();
+ $('#asm').classList.toggle('hide',!has||!N);$('#ps').classList.toggle('hide',!has||!N);
+ if(has&&N)drawAsm();
+}
+
+function drawYears(){
+ const has=S.hit!=null&&S.hit.size>0,svg=$('#yr'),W=svg.clientWidth||1000,Y0=M.years[0],Y1=M.years[M.years.length-1]+1;
+ const L=4,R=4,T=24,HB=168,SY=HB+24,SH=24,H=SY+SH+38;
+ const X=v=>L+(v-Y0)/(Y1-Y0)*(W-L-R),cw=(W-L-R)/(Y1-Y0);
+ const val=k=>has?share(k):(DEN[k]||null);
+ const vals=M.years.map((_,k)=>val(k)).filter(v=>v!=null),mx=Math.max(1e-6,...vals);
+ const st=has?nice(mx/2.2):nice(mx/2.2),top=Math.max(mx*1.12,st*1.04),Yv=v=>HB-(HB-T)*v/top;
+ let h=`<defs><pattern id="hz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(43,42,39,.13)" stroke-width="2"/></pattern></defs>`;
+ // empty stretches with their rulers
+ GAPS.forEach(g=>{const a=X(yf(g.f)),b=X(yf(g.t)),m=(a+b)/2;h+=`<rect class="gp" data-tip="${esc(g.tip)}" x="${a}" y="${T-6}" width="${b-a}" height="${SY+SH-T+6}" fill="url(#hz)"/>`;
+  h+=`<text class="gl" x="${m}" y="${SY+SH+15}" text-anchor="middle">military rule</text><text class="gn" x="${m}" y="${SY+SH+29}" text-anchor="middle">${g.who}</text>`});
+ // grid
+ [1,2].forEach(k=>{const v=st*k;if(v>top)return;h+=`<line x1="${L}" x2="${W-R}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="rgba(43,42,39,.09)"/><text x="${L+2}" y="${Yv(v)-4}">${has?rate(v,top>=.02?100:1000)+' sittings':v.toLocaleString()+' sittings'}</text>`});
+ h+=`<line x1="${L}" x2="${W-R}" y1="${HB}" y2="${HB}" stroke="rgba(43,42,39,.3)"/>`;
+ // one bar per year
+ M.years.forEach((y,k)=>{const v=val(k),x=X(y)+Math.min(1.5,cw*.12),w=Math.max(1,cw-2*Math.min(1.5,cw*.12)),on=S.a==null&&S.y===y;
+  if(on)h+=`<rect x="${X(y)-1}" y="${T-6}" width="${cw+2}" height="${HB-T+6}" rx="2" fill="rgba(227,172,59,.4)"/>`;
+  if(v!=null&&v>0){h+=`<rect x="${x}" y="${Yv(v)}" width="${w}" height="${HB-Yv(v)}" rx="1" fill="${on?'#9E2B25':S.a!=null&&inAsm(y,S.a)?'#9E2B25':'rgba(158,43,37,.5)'}"/>`}
+  else if(DEN[k]>0&&DEN[k]<MINY)h+=`<circle cx="${X(y)+cw/2}" cy="${HB-4}" r="1.8" fill="rgba(43,42,39,.35)"/>`;
+  if(y%10===0)h+=`<line x1="${X(y)}" x2="${X(y)}" y1="${HB}" y2="${HB+4}" stroke="rgba(43,42,39,.35)"/><text x="${X(y)}" y="${HB+16}" text-anchor="middle">${y}</text>`});
+ // peak
+ if(has){const pk=peakYear();if(pk){const k=pk-Y0,px=X(pk)+cw/2,py=Yv(share(k)),right=px>W*.8;h+=`<text class="pk" x="${right?px-6:px+6}" y="${Math.max(11,py-5)}" text-anchor="${right?'end':'start'}">peak: ${pk}</text>`}}
+ // assemblies
+ h+=`<line x1="${L}" x2="${W-R}" y1="${SY+SH/2}" y2="${SY+SH/2}" stroke="rgba(43,42,39,.25)" stroke-dasharray="2 3"/>`;
+ M.assemblies.forEach((a,i)=>{const x1=X(yf(a.f)),x2=Math.max(x1+2,X(yf(a.t))),on=S.a===i;
+  h+=`<rect class="am" data-a="${i}" x="${x1}" y="${SY}" width="${x2-x1}" height="${SH}" rx="2" fill="${on?'#9E2B25':i%2?'rgba(43,42,39,.2)':'rgba(43,42,39,.11)'}"/>`;
+  if(x2-x1>=22)h+=`<text class="an${on?' on':''}" x="${(x1+x2)/2}" y="${SY+SH/2+4}" text-anchor="middle">${a.n}</text>`});
+ // hover and click areas, one per year
+ M.years.forEach((y,k)=>h+=`<rect class="col" data-k="${k}" x="${X(y)}" y="${T-6}" width="${cw}" height="${HB-T+22}" fill="transparent"/>`);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=h;
+ svg.querySelectorAll('.col').forEach(r=>{const k=+r.dataset.k,y=M.years[k];
+  r.onmousemove=e=>{let t=String(y)+'\n';if(!DEN[k])t+=gapAt(y)||'No archived sittings.';else if(!has)t+=`${DEN[k]} archived sittings`;else if(DEN[k]<MINY)t+=`Only ${DEN[k]} sitting${DEN[k]>1?'s':''} archived (too few to chart). Mentioned in ${YD[k]}.`;else t+=`Mentioned in ${YD[k]} of ${DEN[k]} sittings (${rate(YD[k]/DEN[k])})`;const ai=asmOfYear(y);if(ai.length)t+='\n'+ai.map(aname).join(', ');tip(t,e.clientX,e.clientY)};
+  r.onmouseleave=untip;
+  r.onclick=()=>{if(!has||!DEN[k])return;S.y=y;S.a=null;S.seed='';drawYears();drawAsm();passages();state()}});
+ svg.querySelectorAll('.am').forEach(r=>{const i=+r.dataset.a,a=M.assemblies[i];
+  r.onmousemove=e=>tip(`${aname(i)}, ${a.name}\n${fd(a.f)} to ${i===M.assemblies.length-1?'today':fd(a.t)}\n${ADEN[i].toLocaleString()} archived sittings`+(has?`\nMentioned in ${AD[i].toLocaleString()} of them (${rate(AD[i]/Math.max(1,ADEN[i]))})`:''),e.clientX,e.clientY);
+  r.onmouseleave=untip;r.onclick=()=>{if(!has)return;S.a=i;S.y=null;S.seed='';drawYears();drawAsm();passages();state()}});
+ svg.querySelectorAll('.gp').forEach(r=>{r.onmousemove=e=>tip(r.dataset.tip,e.clientX,e.clientY);r.onmouseleave=untip});
+}
+function nice(v){const p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+const inAsm=(y,i)=>{const a=M.assemblies[i];return y>=+a.f.slice(0,4)&&y<=+a.t.slice(0,4)&&YSA[y]&&YSA[y].has(i)};
+let YSA={};
+const asmOfYear=y=>YSA[y]?[...YSA[y]]:[];
+const gapAt=y=>{const g=GAPS.find(g=>y+.5>=yf(g.f)&&y+.5<=yf(g.t));return g?g.tip:''};
+
+function drawAsm(){
+ const has=S.hit!=null&&S.hit.size>0;if(!has)return;
+ $('#as-h').innerHTML=`Share of sittings mentioning ${tags()}, by assembly`;
+ $('#as-n').textContent="Ordered chronologically. Bars show each assembly's share of sittings. Click an assembly to read excerpts.";
+ const sh=M.assemblies.map((_,i)=>ADEN[i]>=MINY?AD[i]/ADEN[i]:null),mx=Math.max(1e-9,...sh.filter(v=>v!=null)),per=mx>=.01?100:1000;
+ const row=i=>{if(sh[i]==null)return '';const on=S.a===i?' on':'';return `<span class="nm${on}" data-a="${i}">${M.assemblies[i].n}<small>${ayrs(i)}</small></span><span class="b${on}" data-a="${i}"><i style="width:${(100*sh[i]/mx).toFixed(1)}%"></i></span><span class="v${on}" data-a="${i}">${rate(sh[i],per)}</span>`};
+ const gapRow=(after)=>{const g=GAPS.find(g=>g.f.slice(0,4)>=M.assemblies[after].t.slice(0,4)&&(!M.assemblies[after+1]||g.t<=M.assemblies[after+1].f));return g?`<span class="gapr">${g.f.slice(0,4)} to ${g.t.slice(0,4)}: no assembly, military rule (${g.who})</span>`:''};
+ const half=Math.ceil(M.assemblies.length/2),col=(a,b)=>{let h='';for(let i=a;i<b;i++){h+=row(i);if(i<b-1)h+=gapRow(i)}return `<div class="bars">${h}</div>`};
+ $('#abars').innerHTML=col(0,half)+col(half,M.assemblies.length);
+ $$('#abars .bars>[data-a]').forEach(el=>{const i=+el.dataset.a;el.onclick=()=>{S.a=S.a===i?null:i;if(S.a==null)S.y=peakYear();else S.y=null;S.seed='';drawYears();drawAsm();passages();state()};
+  el.onmousemove=e=>tip(`${aname(i)}, ${fd(M.assemblies[i].f)} to ${i===M.assemblies.length-1?'today':fd(M.assemblies[i].t)}\nMentioned in ${AD[i].toLocaleString()} of ${ADEN[i].toLocaleString()} sittings`,e.clientX,e.clientY);el.onmouseleave=untip});
+}
+
+// passages
+const sq=t=>esc(t.replace(/\s+/g,' '));
+function marked(txt,marks){let h='',p=0;(marks||[]).forEach(([a,b])=>{if(a<p)return;h+=sq(txt.slice(p,a))+'<mark>'+sq(txt.slice(a,b))+'</mark>';p=b});return (h+sq(txt.slice(p))).trim()}
+const KIND={speech:'',question:'Question from',heading:'Agenda heading',paper:'Written answer or tabled paper',unread:'Speaker unidentified'};
+function item(v,k){
+ const isU=v.lang==='ur'||(AR.test(v.snip)&&!/[a-z]{4}/i.test(v.snip.slice(0,80)));
+ let who='';if(v.kind==='speech')who=v.sp?`<div class="ti${AR.test(v.sp)?' u':''}">${esc(v.sp)}</div>`:'';
+ else if(v.kind==='question')who=`<div class="ti">${KIND.question} <span class="${AR.test(v.sp||'')?'u':''}">${esc(v.sp||'a member')}</span></div>`;
+ else who=`<div class="ti" style="color:var(--soft)">${KIND[v.kind]||''}</div>`;
+ const bus=v.head||v.bus;
+ const src=`${esc(BODY[v.body]||'National Assembly')} · ${fd(v.d)}${bus?' · '+esc(bus):''}`;
+ const pre=v.snip&&v.full&&!v.full.startsWith(v.snip)?'… ':'',post=v.full&&!v.full.endsWith(v.snip)?' …':'';
+ return `<div class="it"><a class="pgt" href="${esc(v.url)}" target="_blank" rel="noopener" title="Open scan">p. ${v.pg}</a><div><div class="src">${src}</div>${who}<div class="qt${isU?' u':''}" data-k="${k}">${pre}${marked(v.snip.trim()===v.snip?v.snip:v.snip,v.marks)}${post}</div>${v.full?`<button class="more" data-k="${k}">Read full passage</button>`:''}</div><a class="go" href="${esc(v.url)}" target="_blank" rel="noopener">Open scan ↗</a></div>`;
+}
+let PS=[],psSeq=0;
+async function passages(){
+ const has=S.hit&&S.hit.size;if(!has||(S.y==null&&S.a==null)){$('#ps').classList.add('hide');return}
+ $('#ps').classList.remove('hide');const seq=++psSeq;
+ const where=S.a!=null?`the ${aname(S.a)} (${ayrs(S.a)})`:String(S.y);
+ $('#ps-h').innerHTML=`Excerpts from ${esc(where)}`;$('#ps-n').textContent='Searching…';$('#pbar').innerHTML='';
+ let r;try{r=await J(`passages?q=${encodeURIComponent(S.terms.join(','))}&${S.a!=null?'a='+S.a:'y='+S.y}&s=${S.seed}`)}catch(e){r={error:1}}
+ if(seq!==psSeq)return;
+ if(r.error||!r.items){$('#ps-n').textContent='';$('#list').innerHTML='<p class="msg">Search didn\'t respond. Try again in a moment.</p>';return}
+ PS=r.items;
+ $('#ps-n').textContent=r.total?`Showing ${r.items.length} of ${r.total.toLocaleString()} matching passages across ${r.sittings.toLocaleString()} sitting${r.sittings>1?'s':''} (up to two per sitting, ordered by date). Speaker names come from the printed record; click any item to open the scanned page.`:'';
+ $('#pbar').innerHTML=r.total>r.items.length?`<button class="chip" id="shuf">Show other passages</button>`:'';
+ if($('#shuf'))$('#shuf').onclick=()=>{S.seed=Math.random().toString(36).slice(2,8);passages()};
+ $('#list').innerHTML=r.items.length?r.items.map(item).join(''):`<p class="msg">No matching passages found in ${esc(where)}. The sitting count may reflect a word split across a line break.</p>`;
+ $$('#list .more').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,v=PS[k],q=$(`#list .qt[data-k="${k}"]`);q.innerHTML=marked(v.full,v.fmarks)+(v.cut?' …':'');b.remove()});
+}
+
+function home(){S={terms:[],q:'',hit:null,y:null,a:null,seed:''};$('#q').value='';draw();state();$$('#presets .chip').forEach(c=>c.classList.remove('on'))}
+
+(async()=>{
+ try{M=await J('meta')}catch(e){$('#say').textContent='Can\'t reach the search service right now.';return}
+ DEN=M.years.map(()=>0);ADEN=M.assemblies.map(()=>0);
+ M.sy.forEach((y,i)=>{DEN[y-M.years[0]]++;const a=M.sa[i];if(a>=0){ADEN[a]++;(YSA[y]=YSA[y]||new Set()).add(a)}});
+ $('#sub').innerHTML=`Search <b>${M.n.toLocaleString()} sittings</b> (1947 to 2026) in English or Urdu to track when topics came up and inspect the scanned official record.`;
+ $('#presets').insertAdjacentHTML('beforeend',PRESETS.map(p=>`<button type="button" class="chip" data-q="${p}">${p.split(', ').map(x=>`<span class="${AR.test(x)?'u':''}">${x}</span>`).join(' · ')}</button>`).join(''));
+ $$('#presets .chip').forEach(c=>c.onclick=()=>search(c.dataset.q));
+ $('#f').onsubmit=e=>{e.preventDefault();search($('#q').value)};
+ const Q=new URLSearchParams(location.search);
+ if(Q.get('q')){await search(Q.get('q'),true);if(Q.get('a')!=null){S.a=+Q.get('a');S.y=null}else S.y=Q.get('y')?+Q.get('y'):peakYear();drawYears();drawAsm();passages();state()}else draw();
+ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{drawYears()},150)});
+})();
+</script>
+</body></html>

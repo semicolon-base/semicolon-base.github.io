@@ -1,0 +1,7 @@
+/* Deep Chalk + Crisp Sharp for the home pages. See ../design-system/DESIGN_GUIDE.md.
+   Loaded after common.css and each page's own styles. Home pages keep the original fonts. */
+:root{--canvas:#E6DFCF;--card:#FFFDF8;--ink:#22211E;--irgb:34,33,30;--lal:#9E2B25;--marigold:#E3AC3B;--mrgb:227,172,59;
+--hair:rgba(34,33,30,.11);--soft:rgba(34,33,30,.66);--faint:rgba(34,33,30,.48);--line:#22211E;--plank:#22211E}
+.c{border:0;border-radius:3px;box-shadow:none}
+.mk a{border-radius:2px}
+a:focus-visible,button:focus-visible{border-radius:2px}
