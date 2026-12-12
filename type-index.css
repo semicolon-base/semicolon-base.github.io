@@ -35,3 +35,5 @@ html .grid{gap:24px}html .sec{margin:57px 0 21px}html .work p{margin-bottom:1.56
 html [dir=rtl],html [lang=ur],html [lang=ps]{letter-spacing:0}   /* no tracking on Arabic script */
 /* status labels, toned down so they do not pull the eye */
 html .st{background:rgba(34,33,30,.06);color:rgba(34,33,30,.62);font-weight:600}html .st.on{background:rgba(227,172,59,.24);color:#7A5A16}html .st.pub{background:rgba(35,68,51,.12);color:#2F5240}
+/* on a phone the home statement drops to 30px, so "information system" stays on one line */
+@media (max-width: 600px){html .hero h1{font-size:30px;line-height:1;text-wrap:balance}}
