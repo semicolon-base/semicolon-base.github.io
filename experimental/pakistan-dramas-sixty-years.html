@@ -175,7 +175,7 @@ function intro(){
   app.innerHTML=`<div class="c">
   <p class="kick">Sixty years of Pakistani drama</p>
   <h1><em>Old</em> drama or <em class="n">new</em> drama?</h1>
-  <p class="why">Pakistani drama has changed a lot since the PTV days, or has it? Listen to each scene and guess the era it aired.</p>
+  <p class="why">Pakistani drama has changed a lot since the PTV days, or has it? Listen to each scene and guess whether it aired before 2000.</p>
   <div class="row"><button class="btn" onclick="start(false)">Start the quiz</button></div>
   <p style="font:12px/1.5 var(--t);color:var(--faint);margin:14px 0 0">Your guesses are saved without your name, to study how people hear old and new dramas.</p></div>`;
 }
@@ -194,12 +194,13 @@ function question(){
   const c=round[qi];
   app.innerHTML=`<div class="c">${prog()}
   <div class="qn">Question ${qi+1} of ${round.length}</div>
+  <h2 class="topic">Did this drama air before 2000?</h2>
   <div class="stage" id="stage"><div class="aud"><span class="lbl">LISTEN TO THE VOICES</span>
   <button class="play" id="pb" aria-label="Play">▶</button>
   <div class="wave" id="bar">${Array.from({length:56},(_,i)=>`<i style="height:${18+70*Math.abs(Math.sin(i*1.7+qi)*Math.cos(i*.37))}%"></i>`).join('')}</div>
   <span class="time" id="tm">0:00</span>
   <div class="cap dim" id="cap">${c.cues&&c.cues.length?esc(c.cues[0][1]):''}</div></div></div>
-  <div class="choice"><button id="bo" class="old">Old</button><button id="bn" class="new">New</button></div>
+  <div class="choice"><button id="bo" class="old">Yes</button><button id="bn" class="new">No</button></div>
   <div id="rv"></div></div>`;
   aud=new Audio(c.audio);aud.preload='auto';qt=Date.now();
   const pb=document.getElementById('pb'),tm=document.getElementById('tm'),bar=document.getElementById('bar'),bars=[...bar.children];
@@ -224,7 +225,7 @@ function answer(g){
   (g==='OLD'?bo:bn).classList.add('picked');
   document.querySelector('.prog').outerHTML=prog().replace('class="cur"','');
   document.getElementById('rv').innerHTML=`<div class="reveal">
-   <div class="verdict ${ok?'ok':'no'}">${esc(VERDICT[ok?'ok':'no'].replace('{era}',c.era==='OLD'?'Old':'New'))}</div>
+   <div class="verdict ${ok?'ok':'no'}">${ok?'Right.':'Not quite.'} It aired in ${c.year}.</div>
    <div class="rrow"><div class="dwrap"><a class="dname" href="${c.link}" target="_blank" rel="noopener">${esc(c.drama)} (${c.year})</a>${c.sum?`<p class="dsum">${esc(c.sum)}</p>`:''}</div>
    <button class="btn" id="nx">${qi+1<round.length?'Next question →':'See your score →'}</button></div></div>`;
   document.getElementById('nx').onclick=()=>{qi++;qi<round.length?question():finish()};
@@ -253,7 +254,7 @@ function finish(){
     ${ticks}<text x="${(W+L)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="rgba(34,33,30,.48)">questions right · bars show how often a coin-flipper gets each score</text>
    </svg>
    <div class="row" style="margin-top:16px"><button class="btn" onclick="start(false)">Play again</button><button class="btn ghost" onclick="intro()">Back to start</button></div>
-   <table class="rev">${round.map((c,i)=>`<tr><td class="m">${answers[i]?'✓':'✗'}</td><td>${esc(c.topic.replace(/\s*\(kinship\)/,''))}</td><td class="m">${c.era==='OLD'?'Old':'New'} · ${esc(c.drama)} ${c.year}</td><td class="m"><a href="${c.link}" target="_blank" rel="noopener">watch <span class="ar">↗</span></a></td></tr>`).join('')}</table>
+   <table class="rev">${round.map((c,i)=>`<tr><td class="m">${answers[i]?'✓':'✗'}</td><td>${esc(c.topic.replace(/\s*\(kinship\)/,''))}</td><td class="m">${esc(c.drama)} ${c.year}</td><td class="m"><a href="${c.link}" target="_blank" rel="noopener">watch <span class="ar">↗</span></a></td></tr>`).join('')}</table>
   </div>`;
 }
 intro();
