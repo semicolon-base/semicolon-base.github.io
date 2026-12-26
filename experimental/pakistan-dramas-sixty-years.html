@@ -516,7 +516,7 @@ function scrolly(){
   function tipAt(html,ev){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,ev.clientX+12))+'px';tip.style.top=(ev.clientY+14)+'px'}
   const pop=document.createElement('div');pop.id='dpop';pop.setAttribute('role','dialog');document.body.appendChild(pop);
   function closePop(){pop.style.display='none';sel=null;draw()}
-  function openPop(d,ev){sel=d;tip.style.display='none';
+  function openPop(d,ev){if(CS)showCO(0);sel=d;tip.style.display='none';
     pop.innerHTML=`<button class="x" aria-label="Close">×</button><b>${esc(d.n)} (${d.y})</b>${thi(thv(d),'thd')}${d.bl?`<div style="margin-top:6px">${esc(d.bl)}</div>`:''}${d.src?`<div style="margin-top:6px;font-style:italic">${esc(d.src)}</div>`:''}${d.u?`<a class="go" href="${d.u}" target="_blank" rel="noopener">Watch online <span class="ar">↗</span></a>`:''}`;
     pop.style.display='block';const w=pop.offsetWidth,h=pop.offsetHeight;
     const fb=fig.getBoundingClientRect(),x0=Math.max(8,fb.left+8),x1=Math.min(innerWidth-8,fb.right-8);
