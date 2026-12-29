@@ -643,7 +643,23 @@
     .slide { padding: 0 3vw; }
     .slide--episode { padding: 0; }
     .slide-card { border-bottom: none; border-radius: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-    .chapter-card, .title-card { margin-bottom: 16px; }
+    .title-card { margin-bottom: 16px; }
+    /* slides with no photo: the text takes the whole screen */
+    .slide--note, .slide--chapter { padding: 0; align-items: stretch; }
+    .slide--note .slide-card, .slide--chapter .slide-card {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      margin: 0;
+      border: none;
+      box-shadow: none;
+      padding: 24px 48px calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+    .slide--note .slide-card::before, .slide--note .slide-card::after,
+    .slide--chapter .slide-card::before, .slide--chapter .slide-card::after { content: ""; flex: 1 0 0px; }
+    .slide--note .slide-card > *, .slide--chapter .slide-card > * { flex: none; }
     .episode-card { padding-bottom: 0; }
     .slide--episode .episode-card {
       border-left: none;
