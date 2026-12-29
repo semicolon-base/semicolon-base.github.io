@@ -630,6 +630,26 @@
     .deck-arrow svg { width: 19px; height: 19px; }
   }
 
+  /* PHONE: no page counter; the fact check sits on the bottom edge of the screen */
+  @media (max-width: 900px) {
+    .deck-status { display: none; }
+    .slide { padding: 0 3vw 16px; }
+    .slide--episode { padding: 0; }
+    .slide--episode .episode-card {
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      border-radius: 0;
+      max-height: 56vh;
+    }
+    .slide--episode .card-scroll { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .slide--episode .card-scroll:not(:last-child) { padding-bottom: 16px; }
+    .verdict {
+      box-shadow: 0 -8px 18px -12px rgba(0, 0, 0, 0.45);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  }
+
   /* LIGHTBOX */
   #lightbox-overlay {
     position: fixed;
