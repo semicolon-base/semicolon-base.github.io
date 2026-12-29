@@ -633,8 +633,11 @@
   /* PHONE: no page counter; the fact check sits on the bottom edge of the screen */
   @media (max-width: 900px) {
     .deck-status { display: none; }
-    .slide { padding: 0 3vw 16px; }
+    .slide { padding: 0 3vw; }
     .slide--episode { padding: 0; }
+    .slide-card { border-bottom: none; border-radius: 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .chapter-card, .title-card { margin-bottom: 16px; }
+    .episode-card { padding-bottom: 0; }
     .slide--episode .episode-card {
       border-left: none;
       border-right: none;
@@ -646,8 +649,9 @@
     .slide--episode .card-scroll:not(:last-child) { padding-bottom: 16px; }
     .verdict {
       box-shadow: 0 -8px 18px -12px rgba(0, 0, 0, 0.45);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
+    .verdict-bar[aria-expanded="false"] { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .verdict-body { padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
   }
 
   /* LIGHTBOX */
