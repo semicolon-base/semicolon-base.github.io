@@ -673,8 +673,10 @@
     .verdict {
       box-shadow: 0 -8px 18px -12px rgba(0, 0, 0, 0.45);
     }
-    .verdict-bar[aria-expanded="false"] { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
-    .verdict-body { padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+    /* the heading is one fixed-size box, the same collapsed and expanded */
+    .verdict { border-left: 4px solid var(--verdict-hue); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .verdict-bar { border-left: none; min-height: 52px; padding: 12px 16px; }
+    .verdict-body { border-left: none; margin-top: 0; padding-top: 6px; }
   }
 
   /* LIGHTBOX */
